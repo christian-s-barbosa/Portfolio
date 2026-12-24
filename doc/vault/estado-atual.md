@@ -12,14 +12,15 @@ atualizado: 2026-12-24
 
 ## Construído
 - Esqueleto inicial do projeto (`AGENTS.md`, `.opencode/`, vault Obsidian em `doc/vault/`, `README.md`, `LICENSE`, `.gitignore`).
-- Fase 1 — Levantamento de Requisitos concluída, auditada em 3 rodadas de subagentes e validada no gate humano (`doc/vault/engenharia-software/01-requisitos.md` + `01-insumo-entrevista.md`).
-- Índice de perguntas em aberto atualizado em `doc/vault/engenharia-software/00-perguntas-em-aberto.md` (`PQ-01`–`PQ-03` e `PQ-07`–`PQ-09` resolvidas; `PQ-10` aberta para início da Fase 2; `PQ-04`–`PQ-06` adiadas para Fases 3, 4 e 7).
+- Fase 1 — Levantamento de Requisitos concluída, auditada em 3 rodadas de subagentes, validada no gate humano e commitada na branch `docs/fase-01-requisitos` (`doc/vault/engenharia-software/01-requisitos.md` + `01-insumo-entrevista.md`).
+- Fase 2 — Especificação concluída, aprovada com duplo PASS no gate adversarial e validada no gate humano na branch `docs/fase-02-especificacao` (`doc/vault/engenharia-software/02-especificacao.md` + `02-insumo-especificacao.md`), com `PQ-10` resolvida e `PQ-11` aberta para ajustes finos na Fase 3/4.
+- Índice de perguntas em aberto atualizado em `doc/vault/engenharia-software/00-perguntas-em-aberto.md` (`PQ-01`–`PQ-03` e `PQ-07`–`PQ-10` resolvidas; `PQ-04`–`PQ-06` e `PQ-11` adiadas para Fases 3, 4 e 7).
 
 ## Em andamento
-- Fase 2 — Especificação (iniciando a partir da Fase 1 validada e `PQ-10`).
+- Versionamento da conclusão da Fase 2 (`docs/fase-02-especificacao`) e preparação para iniciar a Fase 3 — Arquitetura.
 
 ## Próximo
-- Fechar `PQ-10` e produzir a **Fase 2 — Especificação** (`doc/vault/engenharia-software/02-especificacao.md`): fluxos de UX, wireframes textuais, contratos de validação e critérios de aceite testáveis.
+- Commitar a Fase 2 validada na branch `docs/fase-02-especificacao` e avançar para a **Fase 3 — Arquitetura** (`doc/vault/engenharia-software/03-arquitetura.md`, resolvendo `PQ-04`, `PQ-05` e `PQ-11`).
 
 ## Riscos / pendências
 - Manter controlado o escopo do painel administrativo definido em `PQ-01`, `PQ-03` e `PQ-09` (projetos, CV em PDF, caixa de entrada com lida/excluir, preview de rascunho e exportação manual) para preservar a entrega enxuta do MVP.

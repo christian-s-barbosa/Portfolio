@@ -76,8 +76,20 @@ status: em uso
 - **Decisão:** **Backup via exportação manual sob demanda no painel administrativo** (custo US$ 0,00) e **sem WhatsApp no MVP** (links diretos limitados a LinkedIn, GitHub e e-mail, além do formulário de contato). (Origem: [[01-insumo-entrevista#Rodada 2 — Decisões pós-auditoria (PQ-07 a PQ-09 e escopo do painel)]])
 
 ### PQ-10 — Parâmetros operacionais de mídia, conteúdo, segurança, tráfego e LGPD
-- **Status:** Aberta ^pq-10
-- **Tipo:** Especificação (adiada para início da Fase 2)
-- **Impactos:** [[01-requisitos]] (`RF-04`, `RF-08`, `RF-10`, `RF-11`, `RF-12`, `RF-13`, `RNF-01`, `RNF-02`, `RNF-05`, `RNF-06`, `RNF-09`, `RB-07`, `RB-08`, `RB-11`), contratos de validação da Fase 2.
+- **Status:** Resolvida ^pq-10
+- **Tipo:** Especificação (Fase 2)
+- **Impactos:** [[01-requisitos]] (`RF-04`, `RF-08`, `RF-10`, `RF-11`, `RF-12`, `RF-13`, `RNF-01`, `RNF-02`, `RNF-05`, `RNF-06`, `RNF-09`, `RB-07`, `RB-08`, `RB-11`), [[02-especificacao]].
 - **Pergunta:** Quais serão os parâmetros concretos para: (a) limites máximos de tamanho do PDF do CV e quantidade/tamanho de imagens por projeto; (b) nível de formatação de texto nos campos do estudo de caso; (c) quantidade máxima de destaques na home e ordenação padrão; (d) ordem de grandeza do tráfego mensal esperado de portfólio pessoal (`RNF-06`); (e) expiração de sessão, política de lockout e limitação de taxa do formulário (`RNF-05`); (f) prazo desejado de retenção de mensagens pessoais na caixa de entrada (`RNF-09`); (g) tempo máximo aceitável (SLA) de atualização do índice de URLs públicas após publicar/ocultar/excluir projetos (`RNF-02`)?
-- **Decisão:** *(a definir no início da Fase 2)*
+- **Decisão:**
+  - **(a/b):** CV em PDF `<= 5 MB`; até 6 imagens por projeto (1 capa + até 5 na galeria, `<= 2 MB` cada, formatos comuns sem SVG); texto rico estruturado (títulos, listas, links e blocos de código).
+  - **(c):** Até 3 projetos em destaque na página principal, ordenados do mais recente ao mais antigo (com campo opcional de mês/ano do projeto).
+  - **(d/g):** Premissa de portfólio pessoal (até 10 mil visitas/mês, até 50 projetos, até 100 mensagens/mês) e atualização do site/índice SEO em até 5 minutos após publicar/ocultar/excluir.
+  - **(e/f):** Retenção LGPD de até 12 meses (ou exclusão sob demanda pelo titular/proprietário); comportamento de segurança obrigatório na Fase 2 com valores de referência (`sessão 24h / 2h inativa`, `bloqueio 15 min após 5 falhas`, `formulário 5 envios/hora por origem`) ajustáveis na Fase 3 em [[00-perguntas-em-aberto#^pq-11|PQ-11]].
+  - *(Origem: [[02-insumo-especificacao#Fechamento de PQ-10 (Parâmetros operacionais da Fase 2)]])*
+
+### PQ-11 — Calibração fina de segurança, rota administrativa, formatos de mídia, backup e mecanismo de retenção LGPD
+- **Status:** Aberta ^pq-11
+- **Tipo:** Técnica (adiada para Fase 3 / Fase 4)
+- **Impactos:** [[02-especificacao]] (`RF-10`, `RF-11`, `RF-14`, `RNF-05`, `RNF-08`, `RNF-09`), arquitetura de segurança da Fase 3 e design de contratos da Fase 4.
+- **Pergunta:** Diante da stack e dos serviços gratuitos escolhidos na Fase 3, quais serão as definições finais para: (a) tempos exatos de expiração de sessão, janela de bloqueio por força bruta e limitação de taxa do formulário/recuperação (partindo das referências 24h/2h, 5 falhas/15 min e 5 envios/h); (b) caminho/proteção da rota administrativa; (c) formato aberto concreto do arquivo de exportação manual de backup (`RF-14`); (d) lista fechada de formatos rasterizados aceitos para imagens de projeto além da proibição de SVG (`RF-11`, `EX-06`); (e) mecanismo operacional para garantir a retenção máxima de 12 meses na caixa de entrada (`RNF-09`: descarte automático/TTL ou sinalização de mensagens vencidas para expurgo)?
+- **Decisão:** *(adiada para Fase 3 / Fase 4)*
