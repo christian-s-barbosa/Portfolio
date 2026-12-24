@@ -14,4 +14,6 @@ atualizado: 2026-12-24
 - [[engenharia-software/01-requisitos|01-requisitos]]
 - [[engenharia-software/02-insumo-especificacao|02-insumo-especificacao]]
 - [[engenharia-software/02-especificacao|02-especificacao]]
+- [[engenharia-software/03-insumo-arquitetura|03-insumo-arquitetura]]
+- [[engenharia-software/03-arquitetura|03-arquitetura]]
 

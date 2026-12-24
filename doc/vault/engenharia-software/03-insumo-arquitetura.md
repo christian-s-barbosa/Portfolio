@@ -1,0 +1,54 @@
+---
+tipo: insumo
+fase: 3
+titulo: Insumo — Arquitetura (Fase 3)
+data: 2026-12-24
+---
+
+# Insumo — Arquitetura (Fase 3)
+
+> Registro literal das decisões fornecidas pelo proprietário do projeto no
+> início da Fase 3 (2026-12-24) e dos detalhamentos arquiteturais derivados
+> propostos para validação no Gate humano final. Serve como fonte rastreável
+> (`Origem`) para [[03-arquitetura]].
+
+## Fechamento das decisões de entrada da Fase 3 (PQ-04, PQ-05 e PQ-11)
+
+- **PQ-05 (Stack Web com núcleo AWS Always Free + auxiliares gratuitos permanentes):**
+  - *Contexto apresentado na pergunta:* núcleo AWS Always Free (CloudFront + ACM + Lambda Function URL + DynamoDB Provisioned <= 25 RCU/WCU) e auxiliares gratuitos permanentes (Cloudflare R2 para mídia/CV, Resend para e-mail, Turnstile anti-spam).
+  - *Alternativas descartadas:* Next.js App Router (`standalone` via Lambda Web Adapter) + TypeScript + Tailwind CSS; Frontend Astro/React + Backend separado em Python (FastAPI em Lambda).
+  - *Resposta literal (escolha):* "Astro SSR + React islands + TypeScript + Tailwind CSS (HTML quase sem JS nas páginas públicas, cold start rápido em Lambda, 1 monolito modular)"
+- **PQ-05 (Autenticação do proprietário — 1 único usuário):**
+  - *Alternativa descartada:* Amazon Cognito Essentials/Lite (Always Free até 10k MAU).
+  - *Resposta literal (escolha):* "Auth própria leve (Argon2id/scrypt + cookie HttpOnly + sessão/lockout no DynamoDB TTL + recuperação via Resend — $0 permanente e controle exato)"
+- **PQ-04 (Estratégia de DNS gratuito e domínio próprio):**
+  - *Alternativas descartadas:* DNS gratuito do próprio registrador; definir um domínio específico já na Fase 3.
+  - *Resposta literal (escolha):* "Cloudflare DNS gratuito (CNAME flattening no domínio raiz @ para CloudFront + integração direta com R2 e Turnstile; domínio a definir na Fase 7)"
+- **PQ-11 (Calibração fina de segurança, rota admin, backup, imagens e retenção LGPD):**
+  - *Alternativa descartada:* ajustar itens específicos do pacote.
+  - *Resposta literal (escolha):* "Aprovar o pacote recomendado: segurança 24h/2h + 5 falhas/15 min + 5 envios/h + 3 recup./h; rota /admin com noindex; backup JSON versionado; imagens JPEG/PNG/WebP/AVIF (magic bytes, sem SVG); LGPD 12 meses via DynamoDB TTL automático (grátis)"
+
+## Detalhamentos arquiteturais derivados propostos para validação no Gate final
+
+Itens técnicos derivados das decisões acima e dos requisitos/especificações das Fases 1 e 2, **aprovados integralmente no Gate humano final em 2026-12-24** (*"ok vamos continuar"*):
+- **Topologia AWS Always Free + Auxiliares Permanentes (`PQ-05`, `PQ-07`, `RNF-06`, `RNF-07`):**
+  - Núcleo AWS estritamente Always Free (sem recursos de 12 meses): **Amazon CloudFront** (com CloudFront Function Always Free para higienização de query strings na borda e invalidações seletivas dentro das 1.000/mês gratuitas) + **AWS Certificate Manager (ACM em `us-east-1`)** + **AWS Lambda (`nodejs22.x`, `arm64`, deploy ZIP direto < 50 MB sem S3 e sem ECR, com layer pública AWS Lambda Web Adapter e Function URL)** + **Amazon DynamoDB (modo Provisioned `Standard`, `10/10` tabela + `10/10` `GSI1` = `20/20 RCU/WCU`, com TTL gratuito)** + **AWS SSM Parameter Store (1 único parâmetro Standard `SecureString` em JSON `<= 4 KB` com chave gerenciada `alias/aws/ssm` lido via `GetParameter` por cold start + cache RAM na Lambda, garantindo exatamente 1 chamada KMS Decrypt por cold start — muito abaixo dos 20.000/mês Always Free)** + **AWS CloudWatch Logs (retenção fixa de 30 dias dentro dos 5 GB combinados/mês)** + **AWS Budgets (teto preventivo US$ 0,01)**.
+  - Serviços auxiliares gratuitos permanentes: **Cloudflare DNS (Free, registros `@` e `www` em modo DNS-only / nuvem cinza apontando ao CloudFront para preservar `CloudFront-Viewer-Address` e TLS do ACM)**, **Cloudflare R2** segregado em **3 buckets** (`portfolio-media` público em `media.<dominio>` apenas para arquivos já validados; `portfolio-staging` estritamente privado com Lifecycle 24h e CORS restrito para Presigned PUTs; `portfolio-iac-state` estritamente privado para state IaC com `use_lockfile = true`), **Cloudflare Turnstile (ilimitado, acessível WCAG 2.1 AA)**, **Resend (3.000 e-mails/mês, 100/dia)** e **monitor externo gratuito de disponibilidade** (ex.: UptimeRobot/Better Stack Free, a escolher na Fase 7, aferindo `RNF-07` `>= 99,5%` sobre Home, Catálogo e Estudo de Caso).
+  - Lista explícita de serviços AWS proibidos para proteger o custo US$ 0,00 permanente após 12 meses: S3, ECR, Route 53, API Gateway, Secrets Manager, Customer KMS, DynamoDB On-Demand/PITR/backups pagos, NAT Gateway, IPv4 público/EC2, CloudWatch Synthetics e CloudFront Standard/Real-Time Logs.
+- **CloudFront Behaviors, Isolamento de Cookie, `Host` Header e Anti-Spoofing:**
+  - Rotas administrativas de API sob **`/admin/api/*`** com cookie de sessão restrito a **`Path=/admin`** (`HttpOnly; Secure; SameSite=Lax; Max-Age=86400`), garantindo que o navegador não envie cookies de sessão nas páginas públicas nem nos assets estáticos.
+  - Separação obrigatória de Behaviors no CloudFront:
+    - `/_astro/*`: `CachingOptimized` (respeita `max-age=31536000, immutable`), sem `Cookie` nem `Host` original.
+    - `/admin`, `/admin/*`, `/api/*`, `/cv`: `CachingDisabled` + **Origin Request Policy customizada** (`HeaderBehavior: whitelist` com `Origin`, `Referer`, `Accept`, `Accept-Language`, `User-Agent` e `CloudFront-Viewer-Address` — **omitindo `Host`** para evitar `403` na Lambda Function URL — e `Cookies: all`, `QueryStrings: all`), pois a política gerenciada `AllViewerExceptHostHeader` não injeta `CloudFront-Viewer-Address` e `AllViewerAndCloudFrontHeaders` inclui `Host`.
+    - Default (`*` — `/`, `/projetos`, `/projetos/*`, `/sitemap.xml`, `/robots.txt`): Cache Policy customizada (`minTTL=0`, `defaultTTL=0`, `maxTTL>=360`, respeitando `Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=180, stale-if-error=300`, **sem `Cookie` na Cache Key**, incluindo apenas `area`) + CloudFront Function de Viewer Request que **remove todas as query strings em qualquer URI != `/projetos`** e em `/projetos` mantém apenas `area` em `{fullstack, dados, rpa}` (bloqueando cache-busting DoS em todas as rotas públicas).
+  - Proteção de borda via cabeçalho secreto `X-Origin-Verify` (suportando par `current`/`previous` no JSON SSM para rotação sem downtime), domínio canônico/CSRF derivado de `PUBLIC_SITE_URL`, e extração obrigatória apenas do **endereço IP sem porta efêmera** de `CloudFront-Viewer-Address` (formato `<IP>:<porta>` ou `[IPv6]:<porta>`, com normalização de prefixo `/64` para IPv6) antes de calcular o `HMAC-SHA256`.
+- **Stack complementar, CSP e engenharia de runtime:**
+  - `@astrojs/node` (`mode: "standalone"`), `Zod`, `crypto.scrypt` nativo do Node.js 22, tokens opacos 256 bits armazenados via SHA-256, cliente S3 para R2 com `forcePathStyle: true`, Markdown estruturado com realce modular no servidor (mantendo ZIP < 50 MB e gerando classes CSS em vez de estilos inline) e sanitização HTML allowlist.
+  - **CSP compatível com cache CloudFront:** autorizando o script inline mínimo de tema no `<head>` por **hash `'sha256-...'`** fixo (e alinhando na Fase 4 o hashing estático dos scripts de hidratação de islands do Astro), liberando `https://challenges.cloudflare.com` (`script-src`, `frame-src`, `connect-src`), `https://media.<dominio>` (`img-src`) e o endpoint path-style S3 API do R2 (`https://<account_id>.r2.cloudflarestorage.com`) em `connect-src` e `img-src` restrito a `/admin/**`.
+- **Upload seguro em 2 etapas e ciclo de vida livre de mídia órfã (`EX-06`, `EX-12`, `RB-10`):**
+  - Presigned PUT no endpoint nativo S3 API do R2 (`forcePathStyle: true`) para `portfolio-staging/tmp/<uploadId>` com `Content-Length` exato assinado e CORS restrito → `confirm` valida `HeadObject` + `Range: bytes=0-4095` (magic bytes reais). Para CV, promove imediatamente para `portfolio-media/cv/<uuid>.pdf` (`MetadataDirective: REPLACE`, `Content-Type: application/pdf`, `Cache-Control: public, max-age=31536000, immutable`), atualiza `CONFIG#CV`, remove PDF anterior e invalida `/` no CloudFront. Para projetos, move apenas para `portfolio-staging/verified/<uploadId>.<ext>` (TTL 24h) devolvendo Presigned GET curta (15 min) para miniatura no editor; promove para `portfolio-media/projects/<projectId>/<uuid>.<ext>` **somente** no `POST`/`PATCH` do projeto (após validar regras e pré-checar `slug`), aplicando **rollback compensatório (`DeleteObject`)** das novas chaves promovidas em `portfolio-media` caso `TransactWriteItems` falhe (`409`/`503`) mantendo `STAGED_UPLOAD` para retentativa, e removendo mídias substituídas por diff apenas após sucesso no DynamoDB.
+- **Arquitetura em camadas (Monolito Modular) e Modelagem Single-Table no DynamoDB (`portfolio_main`):**
+  - 4 camadas unidirecionais (`Presentation`, `Application`, `Domain`, `Infrastructure`).
+  - `GSI1` com projeção **`INCLUDE`** (apenas atributos leves de listagem/card/sitemap, cabendo nos 10 RCU; backup faz 2 Queries no `GSI1` + `BatchGetItem` paginado com tratamento de `UnprocessedKeys` na tabela base), `GSI1SK` determinístico de largura fixa (`<effectiveMonth>#<publishedAtIso>#<id>` onde `effectiveMonth = projectDate ?? publishedAtIso.slice(0, 7)`), filtros de `featured` e `areas[]` em memória sobre `<= 50` projetos, `INBOX` com ULID (`SK = MSG#<ulid>`) e paginação via loop de `LastEvaluatedKey` em listagem/backup, além de validação obrigatória em código de expiração (`expiresAt > now`, `idleExpiresAt > now`, `lockedUntil > now`) para neutralizar o atraso assíncrono de até 48h do DynamoDB TTL.
+  - Lockout de login por IP normalizado (`RL#login#<hmacIp>`, `5/15 min`, incremento atômico e reset no login válido) + teto global secundário; recuperação com limite duplo (`RL#recovery#<hmacIp>` + `RL#recovery#global` `3/h` incrementado **incondicionalmente antes** da checagem do e-mail para eliminar oráculo de enumeração em `EX-03`) e consumo condicional atômico na mesma `TransactWriteItems` que atualiza `AUTH#OWNER`; bootstrap inicial seguro de `AUTH#OWNER` via script CLI fora do Git/state IaC; renovação de `idleExpiresAt` com debounce de 5 min; exceção explícita de `/admin/login` e `/admin/recuperar` no redirect `302` de `/admin/**`; `X-Robots-Tag: noindex, nofollow` em `404`; respostas `401 JSON` em `/admin/api/*` (`EX-02`) e `503` padronizado (`EX-10`); `GET /admin/api/cv`; `honeypot` complementar no contato; proteção CSRF (`Origin`/`Referer` + `SameSite=Lax` + JSON) e invalidação seletiva `['/', '/projetos*', '/sitemap.xml']` (projetos) / `['/']` (CV).
+- **Estratégia de IaC e CI/CD (visão para Fase 7):** OpenTofu/Terraform com state no bucket privado `portfolio-iac-state` no R2 (`use_lockfile = true`) + GitHub Actions (cota gratuita) com deploy de ZIP direto na Lambda.

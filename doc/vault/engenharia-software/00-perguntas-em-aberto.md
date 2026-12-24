@@ -34,18 +34,18 @@ status: em uso
 - **Decisão:** **Ambos** — enviar notificação ao e-mail pessoal do proprietário **e** persistir em uma caixa de entrada no painel administrativo (com visualizar, marcar lida/não lida e excluir para higiene/LGPD). (Origem: [[01-insumo-entrevista#Rodada 1 — Fechamento de PQ-01 a PQ-03]], [[01-insumo-entrevista#Rodada 2 — Decisões pós-auditoria (PQ-07 a PQ-09 e escopo do painel)]] e [[01-insumo-entrevista#Itens derivados propostos para validação no Gate final]])
 
 ### PQ-04 — Domínio próprio e provedor de DNS gratuito
-- **Status:** Aberta ^pq-04
-- **Tipo:** Técnica (adiada para Fase 3 / Fase 7)
-- **Impactos:** [[01-requisitos]] (`Restrições e premissas`, `RNF-05`, `RNF-06`), configuração de DNS e HTTPS.
+- **Status:** Aberta (parcialmente resolvida na Fase 3; nome do domínio adiado para Fase 7) ^pq-04
+- **Tipo:** Técnica (DNS definido na Fase 3; escolha/registro do domínio na Fase 7)
+- **Impactos:** [[01-requisitos]] (`Restrições e premissas`, `RNF-05`, `RNF-06`), [[03-arquitetura]], configuração de DNS e HTTPS na Fase 7.
 - **Pergunta:** Qual domínio próprio será registrado (ex.: `.com.br`, `.dev`, `.com`) e qual serviço de DNS gratuito (ex.: DNS do próprio registrador ou provedor gratuito permanente, evitando zonas pagas como US$ 0,50/mês) será utilizado?
-- **Decisão:** *(adiada para Fase 3)*
+- **Decisão:** **Provedor de DNS definido:** **Cloudflare DNS gratuito** (plano Free permanente, oferecendo CNAME flattening gratuito no domínio raiz `@` para Amazon CloudFront e integração nativa com Cloudflare R2 e Turnstile, sem Route 53 pago). **Pendente para a Fase 7:** escolha e registro do nome de domínio exato. (Origem: [[03-insumo-arquitetura#Fechamento das decisões de entrada da Fase 3 (PQ-04, PQ-05 e PQ-11)]])
 
 ### PQ-05 — Stack web e topologia para atender restrições de custo zero e hospedagem
-- **Status:** Aberta ^pq-05
-- **Tipo:** Técnica (adiada para Fase 3)
-- **Impactos:** [[01-requisitos]] (`RNF-01`, `RNF-02`, `RNF-05`, `RNF-06`, `RNF-07`, `RNF-08`), arquitetura da Fase 3.
+- **Status:** Resolvida ^pq-05
+- **Tipo:** Técnica (Fase 3)
+- **Impactos:** [[01-requisitos]] (`RNF-01`, `RNF-02`, `RNF-05`, `RNF-06`, `RNF-07`, `RNF-08`), [[03-arquitetura]].
 - **Pergunta:** Qual combinação de stack web, núcleo na camada Always Free da AWS e serviços auxiliares gratuitos permanentes (quando aplicável para DNS, mídia/PDF ou disparo de e-mail) entrega SEO dinâmico no HTML inicial, painel administrativo autenticado, persistência e formulário de contato mantendo custo operacional US$ 0,00/mês contínuo?
-- **Decisão:** *(adiada para Fase 3)*
+- **Decisão:** **Stack Web:** monolito modular com **Astro SSR** (`@astrojs/node` standalone) + **React islands** + **TypeScript** + **Tailwind CSS** + **Zod**. **Topologia US$ 0,00/mês permanente:** núcleo AWS Always Free (CloudFront + CloudFront Function + ACM + AWS Lambda `arm64` Function URL via ZIP direto + AWS Lambda Web Adapter + DynamoDB Provisioned `20/20 RCU/WCU` com `GSI1` `INCLUDE` e TTL + 1 parâmetro SSM `SecureString` JSON via `GetParameter` + CloudWatch Logs 30d + AWS Budgets `US$ 0,01`) combinado aos serviços auxiliares gratuitos permanentes **Cloudflare DNS** (DNS-only), **Cloudflare R2** (3 buckets segregados), **Cloudflare Turnstile**, **Resend** e monitor externo gratuito (`RNF-07`). **Autenticação (1 usuário):** auth própria leve (`scrypt` + cookie `HttpOnly` em `Path=/admin` + sessão/lockout no DynamoDB TTL + recuperação via Resend). *(Origem: [[03-insumo-arquitetura#Fechamento das decisões de entrada da Fase 3 (PQ-04, PQ-05 e PQ-11)]] e [[03-insumo-arquitetura#Detalhamentos arquiteturais derivados propostos para validação no Gate final]])*
 
 ### PQ-06 — Sistema visual detalhado (Minimalista Técnico Dark + Light)
 - **Status:** Aberta ^pq-06
@@ -88,8 +88,14 @@ status: em uso
   - *(Origem: [[02-insumo-especificacao#Fechamento de PQ-10 (Parâmetros operacionais da Fase 2)]])*
 
 ### PQ-11 — Calibração fina de segurança, rota administrativa, formatos de mídia, backup e mecanismo de retenção LGPD
-- **Status:** Aberta ^pq-11
-- **Tipo:** Técnica (adiada para Fase 3 / Fase 4)
-- **Impactos:** [[02-especificacao]] (`RF-10`, `RF-11`, `RF-14`, `RNF-05`, `RNF-08`, `RNF-09`), arquitetura de segurança da Fase 3 e design de contratos da Fase 4.
+- **Status:** Resolvida ^pq-11
+- **Tipo:** Técnica (Fase 3)
+- **Impactos:** [[02-especificacao]] (`RF-10`, `RF-11`, `RF-14`, `RNF-05`, `RNF-08`, `RNF-09`), [[03-arquitetura]], design de contratos da Fase 4.
 - **Pergunta:** Diante da stack e dos serviços gratuitos escolhidos na Fase 3, quais serão as definições finais para: (a) tempos exatos de expiração de sessão, janela de bloqueio por força bruta e limitação de taxa do formulário/recuperação (partindo das referências 24h/2h, 5 falhas/15 min e 5 envios/h); (b) caminho/proteção da rota administrativa; (c) formato aberto concreto do arquivo de exportação manual de backup (`RF-14`); (d) lista fechada de formatos rasterizados aceitos para imagens de projeto além da proibição de SVG (`RF-11`, `EX-06`); (e) mecanismo operacional para garantir a retenção máxima de 12 meses na caixa de entrada (`RNF-09`: descarte automático/TTL ou sinalização de mensagens vencidas para expurgo)?
-- **Decisão:** *(adiada para Fase 3 / Fase 4)*
+- **Decisão:**
+  - **(a) Segurança:** sessão absoluta `24h` / inatividade `2h`; lockout de `15 min` após `5 falhas` consecutivas no login; formulário de contato limitado a `5 envios/hora` por origem; recuperação de acesso limitada a `3 solicitações/hora`.
+  - **(b) Rota administrativa:** `/admin` com `noindex` (controles complementares como CSRF, `Cache-Control: no-store` e sub-rotas `/admin/api/*` detalhados e validados em [[03-arquitetura]]).
+  - **(c) Backup manual (`RF-14`):** `JSON` versionado contendo 100% dos projetos (com manifesto de mídias) e mensagens.
+  - **(d) Formatos de imagem (`RF-11`, `EX-06`):** `JPEG`, `PNG`, `WebP` e `AVIF` validados por **magic bytes reais** (SVG e demais formatos bloqueados).
+  - **(e) Retenção LGPD de 12 meses (`RNF-09`):** **descarte automático nativo via DynamoDB TTL** (gratuito), preservando exclusão manual imediata no painel.
+  - *(Origem: [[03-insumo-arquitetura#Fechamento das decisões de entrada da Fase 3 (PQ-04, PQ-05 e PQ-11)]])*
