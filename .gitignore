@@ -1,0 +1,38 @@
+# Dependências e build (Web / Node)
+node_modules/
+dist/
+build/
+.astro/
+.next/
+.nuxt/
+.svelte-kit/
+.output/
+.cache/
+.vercel/
+.netlify/
+coverage/
+
+# Python (se usado em scripts/tooling)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+
+# Dados locais privados (ancorado na raiz para não ignorar .opencode/skills/ui-ux-pro-max/data/)
+/data/
+
+# Obsidian: estado de UI da máquina (não versionar)
+**/.obsidian/workspace.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
