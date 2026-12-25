@@ -22,7 +22,7 @@
       "detail": "Schemas Zod, slug.ts, projectRules.ts, magicBytes.ts (AVIF/JPEG/PNG/WebP/PDF; bloqueio SVG), markdown.ts (Shiki JS engine + sanitização), ipNormalizer.ts e jsonLd.ts.",
       "req": "RB-01..12",
       "priority": "Alta",
-      "column": "todo"
+      "column": "done"
     },
     {
       "id": "pt-3",
