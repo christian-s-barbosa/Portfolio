@@ -30,8 +30,11 @@ venv/
 # Dados locais privados (ancorado na raiz para não ignorar .opencode/skills/ui-ux-pro-max/data/)
 /data/
 
-# Obsidian: estado de UI da máquina (não versionar)
+# Obsidian & EngStudio: estado volátil local (não versionar)
 **/.obsidian/workspace.json
+**/.inbox-signal.json
+**/.cli-state.json
+*.tmp
 
 # OS / Editor
 .DS_Store
