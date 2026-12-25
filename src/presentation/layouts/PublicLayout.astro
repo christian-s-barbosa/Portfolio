@@ -1,0 +1,40 @@
+---
+import '@/presentation/styles/global.css';
+import { serializeJsonLd } from '@/presentation/http/jsonLd';
+import { THEME_INIT_SCRIPT } from '@/presentation/http/themeScript';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalUrl?: string;
+  noindex?: boolean;
+  jsonLd?: readonly Record<string, unknown>[];
+}
+
+const { title, description, canonicalUrl, noindex = false, jsonLd = [] } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline set:html={THEME_INIT_SCRIPT} />
+    {
+      jsonLd.map((schema) => (
+        <script is:inline type="application/ld+json" set:html={serializeJsonLd(schema)} />
+      ))
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+    <main id="conteudo-principal">
+      <slot />
+    </main>
+  </body>
+</html>
