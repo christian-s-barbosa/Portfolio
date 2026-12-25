@@ -1,0 +1,189 @@
+{
+  "baseUrl": "https://<dominio>",
+  "auth": "Cookie HttpOnly/Secure/SameSite=Lax (Path=/admin) + CSRF Origin-first + X-Origin-Verify na borda",
+  "errorFormat": "{\"error\": {\"code\": \"APP_ERROR_CODE\", \"message\": \"mensagem segura pt-BR\", \"fieldErrors\": {}, \"details\": {}}}",
+  "endpoints": [
+    {
+      "id": "pe-home",
+      "method": "GET",
+      "path": "/, /projetos?area=, /projetos/:slug",
+      "group": "SSR Público",
+      "statusCode": "200 / 404",
+      "summary": "Páginas Astro SSR cacheadas no CloudFront (s-maxage=60, swr=180, stale-if-error=300) com SEO, canonical e JSON-LD escapado.",
+      "requestDto": "Query opcional em /projetos: area ∈ {fullstack, dados, rpa}",
+      "responseDto": "text/html; charset=utf-8 (404 real no-store/noindex para rascunhos ou slugs inexistentes)",
+      "errors": "404 NOT_FOUND | 403 ORIGIN_FORBIDDEN (bypass direto Lambda)",
+      "links": [
+        { "stage": "wireframes", "target": "pw-home", "label": "Home" },
+        { "stage": "wireframes", "target": "pw-catalog", "label": "Catálogo" },
+        { "stage": "wireframes", "target": "pw-case", "label": "Estudo de Caso" },
+        { "stage": "flows", "target": "pf-4", "label": "SSR Público" }
+      ]
+    },
+    {
+      "id": "pe-util",
+      "method": "GET",
+      "path": "/cv, /sitemap.xml, /robots.txt, /healthz",
+      "group": "Utilitários",
+      "statusCode": "200 / 302 / 404",
+      "summary": "/cv redireciona 302 no-store para PDF no R2 (ou 404); sitemap dinâmico; /healthz estritamente loopback para LWA.",
+      "requestDto": "Sem parâmetros",
+      "responseDto": "302 Location: https://media.<dom>/cv/<uuid>.pdf | XML | text/plain | {\"status\":\"ok\"}",
+      "errors": "404 NOT_FOUND (/cv sem arquivo) | 403 (/healthz externo)",
+      "links": [
+        { "stage": "wireframes", "target": "pw-home", "label": "Home" },
+        { "stage": "data-model", "target": "pd-4", "label": "CONFIG#CV" },
+        { "stage": "architecture", "target": "pa-4", "label": "Lambda LWA" }
+      ]
+    },
+    {
+      "id": "pe-contact",
+      "method": "POST",
+      "path": "/api/contact",
+      "group": "Contato Público",
+      "statusCode": "201",
+      "summary": "Valida CSRF Origin-first, honeypot, rate limit 5/h (HMAC IP) e Turnstile; grava em INBOX e dispara Resend sem perder mensagem se e-mail falhar.",
+      "requestDto": "{\n  \"name\": \"Recrutador\",\n  \"email\": \"recrutador@empresa.com\",\n  \"message\": \"Olá, gostei do portfólio...\",\n  \"turnstileToken\": \"...\",\n  \"website\": \"\"\n}",
+      "responseDto": "{\n  \"id\": \"01J...\",\n  \"receivedAt\": \"2026-12-25T09:00:00.000Z\"\n}",
+      "errors": "400 BAD_REQUEST | 403 CSRF_FORBIDDEN | 422 VALIDATION_ERROR/ANTI_SPAM_FAILED | 429 RATE_LIMITED | 503 SERVICE_UNAVAILABLE",
+      "links": [
+        { "stage": "wireframes", "target": "pw-home", "label": "Form Contato" },
+        { "stage": "data-model", "target": "pd-5", "label": "INBOX" },
+        { "stage": "data-model", "target": "pd-7", "label": "RL# Rate Limit" },
+        { "stage": "flows", "target": "pf-5", "label": "Fluxo Contato" }
+      ]
+    },
+    {
+      "id": "pe-auth-login",
+      "method": "POST",
+      "path": "/admin/api/auth/login · /logout · GET /me",
+      "group": "Autenticação",
+      "statusCode": "200",
+      "summary": "Login com scrypt + lockout 5/15m antes do limite global; logout idempotente limpa cookie; GET /me retorna sessão ativa.",
+      "requestDto": "POST /login: { \"email\": \"...\", \"password\": \"...\" }\nPOST /logout: {} (Content-Type: application/json)",
+      "responseDto": "GET /me: {\n  \"authenticated\": true,\n  \"email\": \"dono@dominio.com\",\n  \"sessionExpiresAt\": \"2026-12-25T11:00:00.000Z\"\n}",
+      "errors": "401 UNAUTHENTICATED/SESSION_EXPIRED | 403 CSRF_FORBIDDEN | 429 RATE_LIMITED (Retry-After)",
+      "links": [
+        { "stage": "wireframes", "target": "pw-login", "label": "Login /admin" },
+        { "stage": "data-model", "target": "pd-6", "label": "AUTH & SESSIONS" },
+        { "stage": "data-model", "target": "pd-7", "label": "Lockout 5/15m" }
+      ]
+    },
+    {
+      "id": "pe-auth-rec",
+      "method": "POST",
+      "path": "/admin/api/auth/recovery/request · /confirm",
+      "group": "Autenticação",
+      "statusCode": "200",
+      "summary": "Solicitação sem oráculo de enumeração (3/h IP + global); confirmação faz pré-checagem barata GetItem antes de scrypt + transação + revogação de sessões.",
+      "requestDto": "request: { \"email\": \"...\" }\nconfirm: { \"rawToken\": \"...\", \"newPassword\": \">= 12 chars\" }",
+      "responseDto": "{ \"ok\": true }",
+      "errors": "400 BAD_REQUEST (token inválido/expirado) | 422 VALIDATION_ERROR | 429 RATE_LIMITED",
+      "links": [
+        { "stage": "wireframes", "target": "pw-login", "label": "Recuperar acesso" },
+        { "stage": "data-model", "target": "pd-6", "label": "RECOVERY#<hash>" },
+        { "stage": "architecture", "target": "pa-8", "label": "Resend" }
+      ]
+    },
+    {
+      "id": "pe-proj-crud",
+      "method": "POST",
+      "path": "/admin/api/projects (GET/POST) · /:id (GET/PATCH/DELETE)",
+      "group": "Projetos (Admin)",
+      "statusCode": "200 / 201",
+      "summary": "CRUD com rascunho mínimo, PATCH parcial (ação rápida mobile), promoção staged->media com rollback compensatório, slug lock atômico e invalidação CloudFront.",
+      "requestDto": "{\n  \"title\": \"...\",\n  \"slug\": \"opcional-em-draft\",\n  \"status\": \"draft | published\",\n  \"coverImage\": { \"kind\": \"staged\", \"uploadId\": \"uuid\", \"alt\": \"...\" },\n  \"gallery\": []\n}",
+      "responseDto": "{ \"project\": { \"id\": \"...\", \"slug\": \"...\", \"status\": \"published\", \"coverImage\": { ... } } }",
+      "errors": "401 SESSION_EXPIRED | 404 NOT_FOUND | 409 SLUG_CONFLICT (suggestedSlug) | 422 VALIDATION_ERROR | 503",
+      "links": [
+        { "stage": "wireframes", "target": "pw-admin", "label": "Painel /admin" },
+        { "stage": "wireframes", "target": "pw-editor", "label": "Editor" },
+        { "stage": "data-model", "target": "pd-1", "label": "PROJECT#" },
+        { "stage": "flows", "target": "pf-7", "label": "Salvar/Publicar" }
+      ]
+    },
+    {
+      "id": "pe-preview",
+      "method": "GET",
+      "path": "/admin/projetos/:id/preview",
+      "group": "Projetos (Admin)",
+      "statusCode": "200 / 302",
+      "summary": "Renderiza rascunho ou publicado usando o mesmo CaseStudyView.astro público, com noindex e no-store.",
+      "requestDto": "Cookie portfolio_admin_session",
+      "responseDto": "text/html; charset=utf-8 (ou 302 Location: /admin/login sem sessão)",
+      "errors": "302 Redirect /admin/login | 404 NOT_FOUND",
+      "links": [
+        { "stage": "wireframes", "target": "pw-editor", "label": "Editor" },
+        { "stage": "wireframes", "target": "pw-case", "label": "CaseStudyView" },
+        { "stage": "data-model", "target": "pd-1", "label": "PROJECT#" }
+      ]
+    },
+    {
+      "id": "pe-uploads",
+      "method": "POST",
+      "path": "/admin/api/uploads/presign · /confirm",
+      "group": "Mídia & CV",
+      "statusCode": "200",
+      "summary": "Presign PUT path-style no R2 staging (Content-Length assinado, enviado via XMLHttpRequest File.size); confirm valida magic bytes e promove CV ou grava STAGED_UPLOAD.",
+      "requestDto": "presign: { \"purpose\": \"cover|gallery|cv\", \"contentLength\": 245000 }\nconfirm: { \"uploadId\": \"uuidv4\", \"purpose\": \"cover\", \"originalFileName\": \"capa.webp\" }",
+      "responseDto": "ConfirmedProjectMediaResult: { \"kind\": \"project-media\", \"uploadId\": \"...\", \"previewUrl\": \"...\", \"mimeType\": \"image/webp\", \"sizeBytes\": 245000 }",
+      "errors": "400 BAD_REQUEST | 413 PAYLOAD_TOO_LARGE | 415 UNSUPPORTED_MEDIA_TYPE (SVG/falso/vazio)",
+      "links": [
+        { "stage": "wireframes", "target": "pw-editor", "label": "Dropzone R2" },
+        { "stage": "data-model", "target": "pd-3", "label": "STAGED_UPLOAD" },
+        { "stage": "data-model", "target": "pd-8", "label": "R2 Buckets" },
+        { "stage": "flows", "target": "pf-6", "label": "Upload 2 Etapas" }
+      ]
+    },
+    {
+      "id": "pe-cv",
+      "method": "GET",
+      "path": "/admin/api/cv (GET / DELETE)",
+      "group": "Mídia & CV",
+      "statusCode": "200 / 204",
+      "summary": "Consulta metadados do CV vigente (fileName, sizeBytes, updatedAt) ou remove CV de forma idempotente (204) invalidando '/'.",
+      "requestDto": "Sem corpo (DELETE exige Content-Type: application/json via adminApiClient)",
+      "responseDto": "GET: { \"cv\": { \"key\": \"cv/...\", \"fileName\": \"curriculo.pdf\", \"sizeBytes\": 312000, \"updatedAt\": \"...\" } | null }",
+      "errors": "401 SESSION_EXPIRED | 403 CSRF_FORBIDDEN | 503",
+      "links": [
+        { "stage": "wireframes", "target": "pw-admin", "label": "Aba CV" },
+        { "stage": "data-model", "target": "pd-4", "label": "CONFIG#CV" },
+        { "stage": "data-model", "target": "pd-8", "label": "R2 Media" }
+      ]
+    },
+    {
+      "id": "pe-inbox",
+      "method": "GET",
+      "path": "/admin/api/messages (GET) · /:id (PATCH / DELETE)",
+      "group": "Caixa de Entrada",
+      "statusCode": "200 / 204",
+      "summary": "Lista mensagens ativas (expiresAt > now, loop LastEvaluatedKey), alterna estado lida/não lida ou exclui definitivamente (LGPD).",
+      "requestDto": "PATCH: { \"read\": true }",
+      "responseDto": "GET: { \"messages\": [{ \"id\": \"...\", \"name\": \"...\", \"read\": false, \"emailDeliveryStatus\": \"sent|failed|pending\" }] }",
+      "errors": "401 SESSION_EXPIRED | 404 NOT_FOUND | 503",
+      "links": [
+        { "stage": "wireframes", "target": "pw-admin", "label": "Aba Mensagens" },
+        { "stage": "data-model", "target": "pd-5", "label": "INBOX" },
+        { "stage": "requirements", "target": "p-rf-13", "label": "RF-13" }
+      ]
+    },
+    {
+      "id": "pe-backup",
+      "method": "GET",
+      "path": "/admin/api/backup/export",
+      "group": "Backup",
+      "statusCode": "200",
+      "summary": "Exporta JSON v1.0 completo via GSI1 + BatchGetItem (sem Scan) e INBOX ativo, consumido via fetch + Blob pelo adminApiClient.",
+      "requestDto": "Cookie portfolio_admin_session",
+      "responseDto": "application/json attachment (schemaVersion: '1.0', exportedAt, lgpdNotice, projects[+mediaManifest], messages[])",
+      "errors": "401 SESSION_EXPIRED | 503",
+      "links": [
+        { "stage": "wireframes", "target": "pw-admin", "label": "Aba Backup" },
+        { "stage": "data-model", "target": "pd-1", "label": "PROJECT# (GSI1)" },
+        { "stage": "data-model", "target": "pd-5", "label": "INBOX" }
+      ]
+    }
+  ],
+  "notes": [],
+  "updatedAt": "2026-12-25T06:50:00.000Z"
+}

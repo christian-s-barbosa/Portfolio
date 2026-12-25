@@ -1,0 +1,189 @@
+{
+  "problem": "Apresentar de forma profissional, rápida, acessível e indexável a trajetória, projetos selecionados (Full-Stack, Ciência de Dados e RPA), currículo em PDF e meios de contato de um desenvolvedor, com gestão autônoma via painel /admin e custo operacional permanente de US$ 0,00/mês.",
+  "goals": "Entregar um portfólio pessoal em pt-BR com SEO completo no HTML SSR inicial, Core Web Vitals no verde, acessibilidade WCAG 2.1 AA em temas Dark e Light, arquitetura segura/LGPD e painel administrativo enxuto para projetos, CV, caixa de entrada e backup manual.",
+  "items": [
+    {
+      "id": "p-rf-01",
+      "code": "RF-01..03",
+      "category": "RF",
+      "title": "Hero tipográfica, Sobre/Trajetória e Habilidades (3 frentes)",
+      "description": "Apresentação inicial sem foto obrigatória com CTAs (Projetos, Contato, CV condicional), linha do tempo de trajetória e competências organizadas em Full-Stack, Ciência de Dados e RPA.",
+      "priority": "Alta",
+      "status": "Aprovado",
+      "links": [
+        { "stage": "wireframes", "target": "pw-home", "label": "Home" },
+        { "stage": "api-contracts", "target": "pe-home", "label": "GET /" }
+      ]
+    },
+    {
+      "id": "p-rf-04",
+      "code": "RF-04",
+      "category": "RF",
+      "title": "Destaques na Home (1–3) + Catálogo completo (/projetos?area=)",
+      "description": "Vitrine de 1 a 3 projetos destacados (fallback para 3 mais recentes só com 0 destaques) + catálogo completo filtrável por área refletido na URL, com ordenação determinística (projectDate > publishedAt) e estados vazios.",
+      "priority": "Alta",
+      "status": "Aprovado",
+      "links": [
+        { "stage": "wireframes", "target": "pw-catalog", "label": "Catálogo" },
+        { "stage": "data-model", "target": "pd-1", "label": "PROJECT# (GSI1)" }
+      ]
+    },
+    {
+      "id": "p-rf-05",
+      "code": "RF-05",
+      "category": "RF",
+      "title": "Estudo de caso completo (/projetos/:slug) + Lightbox acessível",
+      "description": "Contexto/problema, solução e resultados/métricas em Markdown sanitizado com Shiki CSS, stack/tags, capa + galeria (<= 5 imagens) com lightbox em <dialog> nativo, links NDA opcionais e 404 real para rascunhos/inexistentes.",
+      "priority": "Alta",
+      "status": "Aprovado",
+      "links": [
+        { "stage": "wireframes", "target": "pw-case", "label": "Estudo de Caso" },
+        { "stage": "data-model", "target": "pd-2", "label": "SLUG# LOCK" }
+      ]
+    },
+    {
+      "id": "p-rf-06",
+      "code": "RF-06..07",
+      "category": "RF",
+      "title": "Download do CV em PDF (/cv) e canais diretos (sem WhatsApp)",
+      "description": "Botão de CV exibe formato/tamanho e some automaticamente se ausente (RB-03). Canais diretos limitados a LinkedIn, GitHub e E-mail com botão 'Copiar e-mail' e anúncio aria-live.",
+      "priority": "Alta",
+      "status": "Aprovado"
+    },
+    {
+      "id": "p-rf-08",
+      "code": "RF-08",
+      "category": "RF",
+      "title": "Formulário público de contato resiliente + LGPD + Turnstile",
+      "description": "Nome, e-mail, mensagem, aviso LGPD (12 meses), Turnstile acessível, honeypot, rate limit 5/h por HMAC(IP), gravação garantida em INBOX e notificação por e-mail via Resend (sem perder mensagem se Resend falhar).",
+      "priority": "Alta",
+      "status": "Aprovado",
+      "links": [
+        { "stage": "wireframes", "target": "pw-home", "label": "Home (#contato)" },
+        { "stage": "api-contracts", "target": "pe-contact", "label": "POST /api/contact" },
+        { "stage": "flows", "target": "pf-5", "label": "Contato Resiliente" }
+      ]
+    },
+    {
+      "id": "p-rf-09",
+      "code": "RF-09",
+      "category": "RF",
+      "title": "Alternância de tema Dark + Light sem FOUC",
+      "description": "Acompanha prefers-color-scheme na 1ª visita e persiste escolha manual em localStorage (portfolio:theme) aplicada sincronamente no <head> com hash SHA-256 na CSP.",
+      "priority": "Média",
+      "status": "Aprovado"
+    },
+    {
+      "id": "p-rf-10",
+      "code": "RF-10",
+      "category": "RF",
+      "title": "Autenticação do proprietário (/admin) + recuperação de acesso",
+      "description": "Login com scrypt, cookie HttpOnly/Secure/SameSite=Lax em Path=/admin, sessão 24h absoluta / 2h inativa, lockout 5 falhas/15 min e recuperação de uso único (30 min) via Resend revogando sessões.",
+      "priority": "Alta",
+      "status": "Aprovado",
+      "links": [
+        { "stage": "wireframes", "target": "pw-login", "label": "Login /admin" },
+        { "stage": "api-contracts", "target": "pe-auth-login", "label": "Auth API" },
+        { "stage": "data-model", "target": "pd-6", "label": "AUTH & SESSIONS" }
+      ]
+    },
+    {
+      "id": "p-rf-11",
+      "code": "RF-11..12",
+      "category": "RF",
+      "title": "Gestão de Projetos, Preview autenticado e Upload de CV/Mídia",
+      "description": "CRUD com rascunho mínimo por título, preview autenticado no mesmo componente público, upload 2 etapas em R2 staging com validação de magic bytes (JPEG/PNG/WebP/AVIF <= 2 MB; PDF <= 5 MB; SVG bloqueado) e limpeza de mídias.",
+      "priority": "Alta",
+      "status": "Aprovado",
+      "links": [
+        { "stage": "wireframes", "target": "pw-editor", "label": "Editor" },
+        { "stage": "api-contracts", "target": "pe-uploads", "label": "Uploads R2" },
+        { "stage": "flows", "target": "pf-6", "label": "Upload 2 Etapas" }
+      ]
+    },
+    {
+      "id": "p-rf-13",
+      "code": "RF-13..14",
+      "category": "RF",
+      "title": "Caixa de Entrada (INBOX) e Backup manual JSON v1.0",
+      "description": "Listagem cronológica de mensagens, marcar lida/não lida, alerta de falha de e-mail, exclusão definitiva e exportação sob demanda em JSON v1.0 com manifesto de mídias e aviso LGPD.",
+      "priority": "Alta",
+      "status": "Aprovado",
+      "links": [
+        { "stage": "wireframes", "target": "pw-admin", "label": "Painel /admin" },
+        { "stage": "api-contracts", "target": "pe-inbox", "label": "INBOX" },
+        { "stage": "api-contracts", "target": "pe-backup", "label": "Backup v1.0" }
+      ]
+    },
+    {
+      "id": "p-rnf-01",
+      "code": "RNF-01..02",
+      "category": "RNF",
+      "title": "Desempenho (Core Web Vitals) e SEO SSR (<= 5 min)",
+      "description": "HTML SSR cacheado no CloudFront, 0 KB React em /projetos e /projetos/:slug, CLS <= 0,1, meta/OG/canonical/JSON-LD seguros no HTML inicial e atualização de sitemap/páginas em até 4–5 min.",
+      "priority": "Alta",
+      "status": "Aprovado",
+      "links": [
+        { "stage": "architecture", "target": "pa-3", "label": "CloudFront" },
+        { "stage": "architecture", "target": "pa-4", "label": "Lambda SSR" },
+        { "stage": "flows", "target": "pf-8", "label": "Invalidação" }
+      ]
+    },
+    {
+      "id": "p-rnf-03",
+      "code": "RNF-03..04",
+      "category": "RNF",
+      "title": "Acessibilidade WCAG 2.1 AA e Responsividade (360px–1440px)",
+      "description": "Contraste >= 4,5:1 / >= 3,0:1 em Light e Dark (inclusive hover e Shiki), navegação por teclado, <dialog> nativo, prefers-reduced-motion e alvos >= 44x44px sem rolagem horizontal.",
+      "priority": "Alta",
+      "status": "Aprovado"
+    },
+    {
+      "id": "p-rnf-05",
+      "code": "RNF-05 & 09",
+      "category": "RNF",
+      "title": "Segurança by Design e Conformidade LGPD",
+      "description": "X-Origin-Verify, CSP estrita por hashes pós-build, CSRF Origin-first, XSS sanitizado + JSON-LD escapado (< -> \\u003c), zero trackers, IP só como HMAC <= 1h, retenção de mensagens 365 dias (TTL + filtro em código) e redação em logs.",
+      "priority": "Alta",
+      "status": "Aprovado"
+    },
+    {
+      "id": "p-rnf-06",
+      "code": "RNF-06..08",
+      "category": "RNF",
+      "title": "Custo US$ 0,00/mês permanente, Disponibilidade >= 99,5% e Durabilidade",
+      "description": "Núcleo AWS Always Free (CloudFront, ACM, Lambda arm64, DynamoDB 20/20 RCU/WCU, 1 SSM SecureString, CloudWatch 30d, Budgets US$ 0,01) + Cloudflare DNS/R2/Turnstile + Resend + monitor uptime gratuito.",
+      "priority": "Alta",
+      "status": "Aprovado"
+    },
+    {
+      "id": "p-rb-01",
+      "code": "RB-01..12",
+      "category": "RN",
+      "title": "Invariantes de domínio (slug único, alt obrigatório, NDA, resiliência)",
+      "description": "Rascunhos invisíveis ao público (404 real), slug único atômico, alt 3..200 chars obrigatório ao publicar, galeria <= 5 imagens, links repo/demo opcionais (NDA), persistência de contato independente do Resend e limpeza de mídia na exclusão.",
+      "priority": "Alta",
+      "status": "Aprovado"
+    },
+    {
+      "id": "p-out-01",
+      "code": "OUT-01",
+      "category": "OUT",
+      "title": "CMS de textos estáticos, WhatsApp e multi-usuário/multi-idioma",
+      "description": "Textos de Hero/Sobre/Habilidades ficam em profileContent.ts no MVP (PQ-01); sem WhatsApp (PQ-09); usuário único (/admin) e idioma pt-BR.",
+      "priority": "Baixa",
+      "status": "Aprovado"
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-portfolio-init",
+      "author": "cli",
+      "target": "Portfolio — Fases 1 a 4",
+      "text": "EngStudio populado com as Fases 1–4 do Portfolio! Abra 'Arquitetura' (botão Segurança & UI/SEO) e 'Telas HTML' (clique em 👁 Visualizar) para testar os protótipos interativos com os tokens reais do DESIGN.md.",
+      "status": "open",
+      "createdAt": "2026-12-25T06:50:00.000Z"
+    }
+  ],
+  "updatedAt": "2026-12-25T06:50:00.000Z"
+}

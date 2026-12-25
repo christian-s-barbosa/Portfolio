@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Login (/admin/login)</title>
+  <link rel="stylesheet" href="/screens/tokens.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#home" onclick="nav('pw-home'); return false;">← Voltar ao Portfolio</a>
+      <div class="header-actions">
+        <span class="badge mono hide-xs">AdminLayout · noindex</span>
+        <button class="btn btn-ghost" id="theme-btn" aria-label="Alternar tema">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hero-bg" style="min-height:calc(100vh - 4rem);display:flex;align-items:center;justify-content:center;padding:2rem 1rem">
+    <section class="card" style="width:100%;max-width:26rem;padding:1.75rem">
+      <div class="mono" style="font-size:0.75rem;color:var(--color-fg-muted);margin-bottom:0.35rem">/admin/login · Path=/admin · scrypt</div>
+      <h1 id="form-title" style="margin:0 0 0.4rem;font-size:1.5rem;letter-spacing:-0.02em">Acesso do Proprietário</h1>
+      <p id="form-sub" class="help" style="margin:0 0 1.25rem">Sessão segura (24h absoluta / 2h inativa). Lockout temporário após 5 falhas em 15 min.</p>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="a-email">E-mail</label>
+          <input class="input" id="a-email" type="email" required value="dono@dominio.dev" />
+        </div>
+        <div class="field" id="pass-field">
+          <label for="a-pass">Senha</label>
+          <input class="input" id="a-pass" type="password" required value="••••••••••••" />
+        </div>
+        <button class="btn btn-primary" type="submit" id="submit-btn" style="width:100%;margin-bottom:0.75rem">Entrar no painel</button>
+        <button class="btn btn-outline" type="button" id="toggle-mode-btn" style="width:100%">Esqueci minha senha (recuperar acesso)</button>
+      </form>
+
+      <div id="auth-msg" style="margin-top:1rem"></div>
+    </section>
+  </main>
+
+  <script src="/assets/screen-nav.js"></script>
+  <script>
+    EngScreen.init({
+      routes: {
+        'pw-home': '/screens/home.html',
+        'pw-catalog': '/screens/catalog.html',
+        'pw-case': '/screens/case-study.html',
+        'pw-login': '/screens/admin-login.html',
+        'pw-admin': '/screens/admin-dashboard.html',
+        'pw-editor': '/screens/admin-editor.html'
+      }
+    });
+
+    let recoveryMode = false;
+    document.getElementById('toggle-mode-btn').addEventListener('click', () => {
+      recoveryMode = !recoveryMode;
+      document.getElementById('pass-field').style.display = recoveryMode ? 'none' : 'flex';
+      document.getElementById('form-title').textContent = recoveryMode ? 'Recuperar Acesso' : 'Acesso do Proprietário';
+      document.getElementById('form-sub').textContent = recoveryMode
+        ? 'Se o e-mail corresponder ao proprietário, enviaremos um link de uso único (expira em 30 min · máx. 3/h).'
+        : 'Sessão segura (24h absoluta / 2h inativa). Lockout temporário após 5 falhas em 15 min.';
+      document.getElementById('submit-btn').textContent = recoveryMode ? 'Enviar link de recuperação' : 'Entrar no painel';
+      document.getElementById('toggle-mode-btn').textContent = recoveryMode ? '← Voltar para Login' : 'Esqueci minha senha (recuperar acesso)';
+      document.getElementById('auth-msg').innerHTML = '';
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (recoveryMode) {
+        document.getElementById('auth-msg').innerHTML =
+          '<div class="alert success" role="status">Se o e-mail estiver cadastrado, o link de recuperação foi enviado (200 genérico sem enumeração).</div>';
+        return;
+      }
+      nav('pw-admin');
+    });
+  </script>
+</body>
+</html>

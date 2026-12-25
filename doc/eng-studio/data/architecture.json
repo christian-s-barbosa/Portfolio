@@ -1,0 +1,265 @@
+{
+  "summary": "Monolito modular Astro SSR + React Islands em AWS Lambda (arm64 + LWA + server.ts middleware) atrás do Amazon CloudFront, DynamoDB Provisioned Single-Table (20/20 RCU/WCU) e serviços gratuitos permanentes (Cloudflare DNS/R2/Turnstile + Resend) = US$ 0,00/mês.",
+  "nodes": [
+    {
+      "id": "pa-1",
+      "kind": "actor",
+      "title": "Visitante / Proprietário",
+      "tech": "Browser (360px–1440px)",
+      "description": "Acessa vitrine pública (Dark/Light, WCAG 2.1 AA) ou painel /admin autenticado.",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "pa-2",
+      "kind": "external",
+      "title": "Cloudflare DNS (Free)",
+      "tech": "DNS-only / CNAME Flattening",
+      "description": "Resolve @/www sem proxy laranja (preserva Viewer-Address e ACM) e media.<dominio> para R2.",
+      "x": 64,
+      "y": 336
+    },
+    {
+      "id": "pa-3",
+      "kind": "service",
+      "title": "Amazon CloudFront + ACM",
+      "tech": "CDN + CF Function + TLS",
+      "description": "Cache SSR público, assets /_astro/* imutáveis, higienização ?area=, redirect www->apex, injeta X-Origin-Verify e isola /admin.",
+      "x": 448,
+      "y": 144,
+      "links": [
+        { "stage": "flows", "target": "pf-2", "label": "Borda CloudFront" },
+        { "stage": "flows", "target": "pf-8", "label": "Invalidação" },
+        { "stage": "requirements", "target": "p-rnf-01", "label": "RNF-01..02" }
+      ]
+    },
+    {
+      "id": "pa-4",
+      "kind": "service",
+      "title": "AWS Lambda (arm64 + LWA)",
+      "tech": "server.ts + Astro SSR + React",
+      "description": "Monolito modular 4 camadas (Domain/Application/Infrastructure/Presentation), /healthz loopback, X-Origin-Verify, CSP hashes pós-build e 1 ilha pública.",
+      "x": 784,
+      "y": 544,
+      "links": [
+        { "stage": "flows", "target": "pf-3", "label": "server.ts + middleware" },
+        { "stage": "api-contracts", "target": "pe-home", "label": "SSR Público" },
+        { "stage": "wireframes", "target": "pw-home", "label": "Telas HTML" }
+      ]
+    },
+    {
+      "id": "pa-5",
+      "kind": "database",
+      "title": "Amazon DynamoDB",
+      "tech": "portfolio_main (20/20 RCU/WCU)",
+      "description": "Single-Table Always Free com GSI1 INCLUDE (sem textos longos), slug lock transacional e TTL nativo + checagem em código.",
+      "x": 1344,
+      "y": 272,
+      "links": [
+        { "stage": "data-model", "target": "pd-1", "label": "PROJECT# (ERD)" },
+        { "stage": "data-model", "target": "pd-5", "label": "INBOX" },
+        { "stage": "requirements", "target": "p-rnf-06", "label": "US$ 0/mês" }
+      ]
+    },
+    {
+      "id": "pa-6",
+      "kind": "database",
+      "title": "Cloudflare R2 (3 Buckets)",
+      "tech": "staging / media / iac-state",
+      "description": "portfolio-staging privado (Lifecycle 24h), portfolio-media público (media.<dominio>, egress US$ 0) e state OpenTofu.",
+      "x": 1104,
+      "y": 0,
+      "links": [
+        { "stage": "data-model", "target": "pd-8", "label": "3 Buckets R2" },
+        { "stage": "flows", "target": "pf-6", "label": "Upload 2 Etapas" },
+        { "stage": "api-contracts", "target": "pe-uploads", "label": "Presign/Confirm" }
+      ]
+    },
+    {
+      "id": "pa-7",
+      "kind": "service",
+      "title": "SSM + CloudWatch + Budgets",
+      "tech": "1 SecureString JSON + Logs 30d",
+      "description": "1 GetParameter/cold start (singleton Symbol.for), logs estruturados sem PII/segredos e alerta US$ 0,01.",
+      "x": 1200,
+      "y": 800
+    },
+    {
+      "id": "pa-8",
+      "kind": "external",
+      "title": "Resend & Turnstile (Free)",
+      "tech": "3k emails/mês + Anti-spam AA",
+      "description": "Notificações de contato + links de recuperação (30m) no Resend; proteção anti-bot WCAG AA no Turnstile.",
+      "x": 752,
+      "y": 912,
+      "links": [
+        { "stage": "flows", "target": "pf-5", "label": "Contato Resiliente" },
+        { "stage": "api-contracts", "target": "pe-contact", "label": "POST /api/contact" },
+        { "stage": "api-contracts", "target": "pe-auth-rec", "label": "Recuperação 30m" }
+      ]
+    },
+    {
+      "id": "pa-9",
+      "kind": "external",
+      "title": "Monitor Externo Uptime",
+      "tech": "UptimeRobot / Better Stack Free",
+      "description": "Aferição mensal de disponibilidade >= 99,5% em /, /projetos e /projetos/:slug sem custo.",
+      "x": 352,
+      "y": 576
+    }
+  ],
+  "edges": [
+    {
+      "id": "pae-1",
+      "from": "pa-1",
+      "to": "pa-2",
+      "label": "DNS"
+    },
+    {
+      "id": "pae-2",
+      "from": "pa-2",
+      "to": "pa-3",
+      "label": "HTTPS (ACM)"
+    },
+    {
+      "id": "pae-3",
+      "from": "pa-3",
+      "to": "pa-4",
+      "label": "X-Origin-Verify (sem Host)"
+    },
+    {
+      "id": "pae-4",
+      "from": "pa-4",
+      "to": "pa-5",
+      "label": "Single-Table / GSI1"
+    },
+    {
+      "id": "pae-5",
+      "from": "pa-4",
+      "to": "pa-6",
+      "label": "Presign / Magic Bytes / Promote"
+    },
+    {
+      "id": "pae-6",
+      "from": "pa-1",
+      "to": "pa-6",
+      "label": "Presigned PUT & GET media"
+    },
+    {
+      "id": "pae-7",
+      "from": "pa-4",
+      "to": "pa-7",
+      "label": "1 SSM GetParameter + Logs"
+    },
+    {
+      "id": "pae-8",
+      "from": "pa-4",
+      "to": "pa-8",
+      "label": "Resend + Turnstile siteverify"
+    },
+    {
+      "id": "pae-9",
+      "from": "pa-9",
+      "to": "pa-3",
+      "label": "GET /, /projetos"
+    }
+  ],
+  "adrs": [
+    {
+      "id": "p-adr-1",
+      "code": "ADR-01",
+      "title": "Monolito Modular Astro SSR + React Islands em AWS Lambda (arm64)",
+      "decision": "Entrega HTML puro SEO-first com 0 KB React em /projetos e /projetos/:slug, 1 ilha pública (ContactFormIsland em /) e 1 ilha shell no /admin, rodando em Lambda Function URL via ZIP < 50 MB (US$ 0,00/mês).",
+      "status": "Aceita"
+    },
+    {
+      "id": "p-adr-2",
+      "code": "ADR-02",
+      "title": "Bootstrap node:http (mode: 'middleware') + /healthz + Singleton SSM",
+      "decision": "Refina @astrojs/node para mode: 'middleware' envolto por server.ts (~75 linhas) garantindo X-Origin-Verify em 100% dos estáticos (/_astro/* e public/*), /healthz loopback-only do LWA e singleton globalThis[Symbol.for] para 1 chamada SSM por cold start.",
+      "status": "Aceita"
+    },
+    {
+      "id": "p-adr-3",
+      "code": "ADR-03",
+      "title": "DynamoDB Single-Table (20/20 RCU/WCU) + GSI1 INCLUDE + TTL",
+      "decision": "Mantém margem permanente dentro do Always Free (25/25), projeta apenas campos leves no GSI1, evita Scan no backup via BatchGetItem e valida expiração também em código (TTL assíncrono).",
+      "status": "Aceita"
+    },
+    {
+      "id": "p-adr-4",
+      "code": "ADR-04",
+      "title": "Upload em 2 etapas no Cloudflare R2 com Magic Bytes e Rollback",
+      "decision": "Segrega portfolio-staging (privado, Lifecycle 24h) de portfolio-media (público); valida HeadObject + magic bytes (JPEG/PNG/WebP/AVIF/PDF; bloqueia SVG) antes de promover com MetadataDirective: REPLACE e rollback compensatório.",
+      "status": "Aceita"
+    },
+    {
+      "id": "p-adr-5",
+      "code": "ADR-05",
+      "title": "CSP Estrita por Hashes Pós-Build + Fontes Self-Hosted + Shiki CSS",
+      "decision": "scripts/generate-csp-hashes.ts extrai hashes SHA-256 exatos em build preservando cache CloudFront; fontes Inter/JetBrains Mono em /_astro/*.woff2 (font-src 'self') e Shiki via classes .tok-* sem style inline.",
+      "status": "Aceita"
+    },
+    {
+      "id": "p-adr-6",
+      "code": "ADR-06",
+      "title": "Auth Própria Leve (scrypt + Cookie Path=/admin + Rate Limit DynamoDB)",
+      "decision": "Usuário único sem Cognito/terceiros pagos: scrypt nativo Node 22, sessões SHA-256 (24h/2h), recuperação uso único 30m e lockout/rate limit por HMAC(IP sem porta /64) com precedência anti-DoS.",
+      "status": "Aceita"
+    }
+  ],
+  "uxSeo": [
+    {
+      "dimension": "UI/UX",
+      "ref": "PQ-06 / DESIGN.md",
+      "decision": "Minimalista Técnico (Dark + Light, estilo Vercel/Linear) com tokens CSS simétricos, Hero tipográfica sem foto obrigatória e badges neutros uniformes.",
+      "impact": "Zero FOUC (THEME_INIT_SCRIPT), 0 KB JS de animação, responsivo 360px–1440px (tabela -> cards mobile no /admin)."
+    },
+    {
+      "dimension": "Acessibilidade",
+      "ref": "RNF-03 / WCAG 2.1 AA",
+      "decision": "100% dos pares texto/fundo >= 4,5:1 e componentes/hover/foco >= 3,0:1 (inclusive Shiki), landmarks HTML5, skip-link, <dialog> nativo para lightbox/modais e alvos >= 44x44px.",
+      "impact": "Respeita prefers-reduced-motion, aria-live para feedback dinâmico e Turnstile sem desafio visual excludente."
+    },
+    {
+      "dimension": "SEO",
+      "ref": "RNF-02 / RNF-01",
+      "decision": "Astro SSR com cache de borda (s-maxage=60, swr=180), canonical fixo em /projetos, meta/OG/Twitter, sitemap.xml dinâmico, JSON-LD seguro (Person/CreativeWork/BreadcrumbList) e noindex em /admin e 404.",
+      "impact": "Atualização <= 4 min (reforçada por invalidação seletiva CloudFront), CLS <= 0,1 e fontes self-hosted."
+    }
+  ],
+  "security": [
+    {
+      "threat": "Bypass da Lambda Function URL",
+      "ref": "RNF-05",
+      "control": "X-Origin-Verify (current/previous no SSM) validado via SHA-256 + timingSafeEqual em 100% das rotas e estáticos no server.ts; /healthz estritamente loopback sem headers de proxy.",
+      "boundary": "CloudFront -> Lambda server.ts"
+    },
+    {
+      "threat": "XSS (Markdown, Contato e JSON-LD)",
+      "ref": "EX-05 / RNF-05",
+      "control": "Sanitizador HTML allowlist estrita no Markdown, contato sempre texto puro escapado, serializeJsonLd escapando < para \\u003c e CSP estrita por hashes pós-build.",
+      "boundary": "domain/content/markdown.ts + presentation/http/jsonLd.ts"
+    },
+    {
+      "threat": "CSRF e Sequestro de Sessão",
+      "ref": "RF-10 / RNF-05",
+      "control": "Cookie HttpOnly/Secure/SameSite=Lax em Path=/admin (SHA-256 no DB, 24h/2h validados em código) + csrfGuard estrito Origin-first + Content-Type: application/json.",
+      "boundary": "src/middleware.ts (securityHeaders+errorMapper -> csrfGuard -> adminAuthGuard)"
+    },
+    {
+      "threat": "Força Bruta, DoS de Lockout e Spam",
+      "ref": "EX-03 / EX-04",
+      "control": "checkLoginLockout(ipHmac) bloqueia antes de consumir RL#login#global; recovery incrementa contadores antes de checar e-mail; recovery_confirm faz GetItem barato antes de scrypt; Turnstile + 5/h no contato.",
+      "boundary": "dynamoRateLimitRepo.ts + ipNormalizer.ts (/64 IPv6)"
+    },
+    {
+      "threat": "Upload Malicioso (SVG/PDF Falso) & Vazamento LGPD/PII",
+      "ref": "EX-06 / RNF-09",
+      "control": "Buckets R2 segregados + magic bytes reais + rollback compensatório; zero trackers; TTL 365d + filtro em código no INBOX; LoggerPort com redação obrigatória de segredos e PII.",
+      "boundary": "r2MediaStorage.ts + magicBytes.ts + logger.ts"
+    }
+  ],
+  "notes": [],
+  "updatedAt": "2026-12-25T18:01:31.770Z"
+}

@@ -1,12 +1,15 @@
 ﻿---
 tipo: index
-atualizado: 2026-12-24
+atualizado: 2026-12-25
 ---
 
 # Portfolio
 
 ## Raiz
 - [[estado-atual|estado-atual]]
+
+## design
+- [[design/DESIGN|DESIGN]]
 
 ## engenharia-software
 - [[engenharia-software/00-perguntas-em-aberto|00-perguntas-em-aberto]]
@@ -16,4 +19,5 @@ atualizado: 2026-12-24
 - [[engenharia-software/02-especificacao|02-especificacao]]
 - [[engenharia-software/03-insumo-arquitetura|03-insumo-arquitetura]]
 - [[engenharia-software/03-arquitetura|03-arquitetura]]
-
+- [[engenharia-software/04-insumo-design|04-insumo-design]]
+- [[engenharia-software/04-design-modulos|04-design-modulos]]

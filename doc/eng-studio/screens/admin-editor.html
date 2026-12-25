@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Editor de Projeto (/admin#editor)</title>
+  <link rel="stylesheet" href="/screens/tokens.css" />
+  <style>
+    .sticky-bar {
+      position: sticky; bottom: 0; background: var(--color-surface);
+      border-top: 1px solid var(--color-border); padding: 0.85rem 0; margin-top: 2rem;
+    }
+    progress { width: 100%; height: 10px; accent-color: var(--color-accent); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <button class="btn btn-ghost btn-sm" onclick="nav('pw-admin')">← Projetos</button>
+      <div class="header-actions">
+        <span class="badge warning hide-xs">● Alterações não salvas (EX-12)</span>
+        <span class="badge warning show-xs">● Não salvo</span>
+        <button class="btn btn-ghost" id="theme-btn" aria-label="Alternar tema">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section" style="padding:2rem 0 0">
+    <div class="wrap-narrow">
+      <h1 style="margin:0 0 0.35rem;font-size:1.5rem">Editar Projeto</h1>
+      <p class="help" style="margin:0 0 1.5rem">Rascunho exige apenas Título. Publicar exige estudo de caso completo, área(s) e capa com <code>alt text</code> (3–200 chars).</p>
+
+      <div class="card" style="margin-bottom:1.25rem">
+        <h2 style="margin:0 0 1rem;font-size:1.1rem">1. Identificação &amp; Slug</h2>
+        <div class="field">
+          <label for="e-title">Título *</label>
+          <input class="input" id="e-title" value="Orquestrador de Coleta & Vagas" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="e-slug">Slug único</label>
+            <input class="input mono" id="e-slug" value="orquestrador-vagas" />
+            <span class="help">Em conflito 409, o servidor sugere <code>orquestrador-vagas-2</code>.</span>
+          </div>
+          <div class="field">
+            <label for="e-date">Mês/Ano do projeto (opcional)</label>
+            <input class="input mono" id="e-date" value="2026-12" placeholder="YYYY-MM" />
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+          <span class="badge mono">☑ Full-Stack</span>
+          <span class="badge mono">☐ Ciência de Dados</span>
+          <span class="badge mono">☑ RPA</span>
+          <span class="badge mono" style="margin-left:auto">★ Destacar na Home</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem">
+        <h2 style="margin:0 0 1rem;font-size:1.1rem">2. Estudo de Caso (Markdown sanitizado)</h2>
+        <div class="field">
+          <label for="e-ctx">Contexto e Problema</label>
+          <textarea class="textarea" id="e-ctx" rows="3">Acompanhar dezenas de portais diariamente consumia horas de trabalho repetitivo...</textarea>
+        </div>
+        <div class="field">
+          <label for="e-sol">Solução Adotada (aceita blocos ```ts / ```python)</label>
+          <textarea class="textarea mono" id="e-sol" rows="3">Núcleo modular em camadas com deduplicação e testes 100% offline.</textarea>
+        </div>
+        <div class="field">
+          <label for="e-res">Resultados e Métricas</label>
+          <textarea class="textarea" id="e-res" rows="2">-85% no tempo semanal de triagem manual · US$ 0,00/mês.</textarea>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem">
+        <h2 style="margin:0 0 0.75rem;font-size:1.1rem">3. Mídia (R2 Staging → Magic Bytes → Media)</h2>
+        <p class="help" style="margin:0 0 1rem">JPEG/PNG/WebP/AVIF até 2 MB cada (SVG bloqueado). Upload via <code>XMLHttpRequest</code> com progresso nativo <code>&lt;progress&gt;</code>.</p>
+        <div style="display:flex;gap:0.75rem;align-items:center;margin-bottom:0.85rem">
+          <button class="btn btn-outline btn-sm" id="sim-upload-btn">Simular upload de capa</button>
+          <span id="up-label" class="mono help">Pronto (1/1 capa · 3/5 galeria)</span>
+        </div>
+        <progress id="up-prog" value="100" max="100"></progress>
+        <div class="field" style="margin-top:0.85rem;margin-bottom:0">
+          <label for="e-alt">Texto alternativo (alt text) da capa *</label>
+          <input class="input" id="e-alt" value="Painel consolidado de monitoramento de vagas coletadas e deduplicadas" />
+        </div>
+      </div>
+
+      <div id="save-banner"></div>
+    </div>
+
+    <div class="sticky-bar">
+      <div class="wrap-narrow" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem">
+        <button class="btn btn-outline" onclick="showBanner('Rascunho salvo com segurança (status: draft).')">Salvar rascunho</button>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap">
+          <button class="btn btn-outline" onclick="nav('pw-case')">Pré-visualizar</button>
+          <button class="btn btn-primary" onclick="showBanner('Projeto publicado! Mídias promovidas para portfolio-media e CloudFront invalidado.')">Publicar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/assets/screen-nav.js"></script>
+  <script>
+    EngScreen.init({
+      routes: {
+        'pw-home': '/screens/home.html',
+        'pw-catalog': '/screens/catalog.html',
+        'pw-case': '/screens/case-study.html',
+        'pw-login': '/screens/admin-login.html',
+        'pw-admin': '/screens/admin-dashboard.html',
+        'pw-editor': '/screens/admin-editor.html'
+      }
+    });
+    function showBanner(msg) {
+      document.getElementById('save-banner').innerHTML = `<div class="alert success" role="status">${msg}</div>`;
+    }
+    document.getElementById('sim-upload-btn').addEventListener('click', () => {
+      const prog = document.getElementById('up-prog');
+      const lbl = document.getElementById('up-label');
+      let v = 0;
+      const t = setInterval(() => {
+        v += 20;
+        prog.value = v;
+        lbl.textContent = v < 100 ? `Enviando para R2 staging... ${v}%` : 'Confirmado por magic bytes (image/webp, 245 KB)';
+        if (v >= 100) clearInterval(t);
+      }, 140);
+    });
+  </script>
+</body>
+</html>

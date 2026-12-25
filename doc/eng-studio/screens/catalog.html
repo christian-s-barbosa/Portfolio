@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Catálogo de Projetos (/projetos)</title>
+  <link rel="stylesheet" href="/screens/tokens.css" />
+</head>
+<body>
+  <a class="sr-only skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#home" onclick="nav('pw-home'); return false;">Christian Barbosa</a>
+      <div class="header-actions">
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="#sobre" onclick="nav('pw-home', '#sobre'); return false;">Sobre</a>
+          <a href="#habilidades" onclick="nav('pw-home', '#habilidades'); return false;">Habilidades</a>
+          <a href="#projetos" aria-current="page">Projetos</a>
+          <a href="#contato" onclick="nav('pw-home', '#contato'); return false;">Contato</a>
+        </nav>
+        <a class="btn btn-ghost btn-sm mobile-menu-btn" href="#home" onclick="nav('pw-home'); return false;">← Início</a>
+        <button class="btn btn-ghost" id="theme-btn" aria-label="Alternar tema">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="section hero-bg">
+    <div class="wrap">
+      <div style="margin-bottom:1.5rem">
+        <div class="mono" style="font-size:0.75rem;color:var(--color-fg-muted)">canonical: &lt;PUBLIC_SITE_URL&gt;/projetos · 0 KB React</div>
+        <h1 style="margin:0.25rem 0 0.5rem;font-size:clamp(1.85rem,3vw,2.4rem);letter-spacing:-0.025em">Catálogo de Projetos</h1>
+        <p style="margin:0;color:var(--color-fg-secondary)">Estudos de caso publicados ordenados por data do projeto, filtráveis por área na URL (<code>?area=</code>).</p>
+      </div>
+
+      <div class="tab-bar" role="navigation" aria-label="Filtrar projetos por área" style="margin-bottom:1.75rem">
+        <button class="tab-pill" data-area="all" aria-current="page">Todas</button>
+        <button class="tab-pill" data-area="fullstack">Full-Stack</button>
+        <button class="tab-pill" data-area="dados">Ciência de Dados</button>
+        <button class="tab-pill" data-area="rpa">RPA</button>
+      </div>
+
+      <div class="grid-3" id="catalog-grid"></div>
+    </div>
+  </main>
+
+  <footer style="padding:2rem 0;border-top:1px solid var(--color-border);font-size:0.8125rem;color:var(--color-fg-muted)">
+    <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+      <a href="#home" onclick="nav('pw-home'); return false;">← Voltar para a Home</a>
+      <a href="#admin" onclick="nav('pw-login'); return false;">Acesso /admin →</a>
+    </div>
+  </footer>
+
+  <script src="/assets/screen-nav.js"></script>
+  <script>
+    EngScreen.init({
+      routes: {
+        'pw-home': '/screens/home.html',
+        'pw-catalog': '/screens/catalog.html',
+        'pw-case': '/screens/case-study.html',
+        'pw-login': '/screens/admin-login.html',
+        'pw-admin': '/screens/admin-dashboard.html',
+        'pw-editor': '/screens/admin-editor.html'
+      }
+    });
+
+    const PROJECTS = [
+      { title: 'Orquestrador de Coleta & Vagas', areas: ['fullstack', 'rpa'], labels: ['Full-Stack', 'RPA'], date: '2026-12', summary: 'Automação de triagem com deduplicação e alertas estruturados (-85% tempo manual).', tags: ['Python', 'Playwright', 'SQLite'] },
+      { title: 'Base de Conhecimento RAG Pessoal', areas: ['dados'], labels: ['Ciência de Dados'], date: '2026-10', summary: 'Indexação semântica por seção em vaults Markdown com busca híbrida.', tags: ['Python', 'Embeddings', 'FastAPI'] },
+      { title: 'MusicDownloader Web + Homelab', areas: ['fullstack'], labels: ['Full-Stack'], date: '2026-09', summary: 'Núcleo Python compartilhado entre CLI e Web SSE com fila concorrente e Navidrome.', tags: ['FastAPI', 'SSE', 'Docker'] },
+      { title: 'Portfolio SSR Always Free', areas: ['fullstack'], labels: ['Full-Stack'], date: '2026-12', summary: 'Monolito Astro SSR em Lambda + DynamoDB + Cloudflare R2 com custo US$ 0,00/mês.', tags: ['Astro', 'TypeScript', 'AWS'] }
+    ];
+
+    let activeArea = 'all';
+    function render() {
+      document.querySelectorAll('[data-area]').forEach((b) => {
+        if (b.getAttribute('data-area') === activeArea) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+      const list = activeArea === 'all' ? PROJECTS : PROJECTS.filter((p) => p.areas.includes(activeArea));
+      const grid = document.getElementById('catalog-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;border-style:dashed;padding:2.5rem">
+          <h2 style="margin:0 0 0.5rem;font-size:1.15rem">Nenhum projeto publicado nesta frente ainda</h2>
+          <p style="margin:0 0 1rem;color:var(--color-fg-secondary)">Volte para ver todos os estudos de caso publicados.</p>
+          <button class="btn btn-primary btn-sm" onclick="activeArea='all';render()">Ver todas as áreas</button>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = list.map((p) => `
+        <article class="card interactive">
+          <div class="cover-box mono">16:9 Capa · width/height explícitos</div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;margin:0.85rem 0 0.5rem">
+            ${p.labels.map((l) => `<span class="badge mono">${l}</span>`).join('')}
+            <span class="mono" style="font-size:0.75rem;color:var(--color-fg-muted);margin-left:auto">${p.date}</span>
+          </div>
+          <h2 style="margin:0 0 0.4rem;font-size:1.125rem">${p.title}</h2>
+          <p style="margin:0 0 0.85rem;font-size:0.875rem;color:var(--color-fg-secondary)">${p.summary}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.85rem">
+            ${p.tags.map((t) => `<span class="badge mono">${t}</span>`).join('')}
+          </div>
+          <a href="#case" onclick="nav('pw-case'); return false;" style="font-size:0.875rem;font-weight:500">Ler estudo de caso →</a>
+        </article>
+      `).join('');
+    }
+    document.querySelectorAll('[data-area]').forEach((b) => {
+      b.addEventListener('click', () => { activeArea = b.getAttribute('data-area'); render(); });
+    });
+    render();
+  </script>
+</body>
+</html>

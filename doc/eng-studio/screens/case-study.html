@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Estudo de Caso (/projetos/:slug)</title>
+  <link rel="stylesheet" href="/screens/tokens.css" />
+  <style>
+    .breadcrumb { font-size: 0.8125rem; color: var(--color-fg-muted); display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .prose h2 { margin: 2.25rem 0 0.75rem; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .prose p { color: var(--color-fg-secondary); max-width: 68ch; }
+    .gallery-btn { padding: 0; border: 1px solid var(--color-border); border-radius: 6px; overflow: hidden; cursor: pointer; background: var(--color-surface); text-align: left; }
+    .gallery-btn:hover { border-color: var(--color-border-strong); }
+  </style>
+</head>
+<body>
+  <a class="sr-only skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#home" onclick="nav('pw-home'); return false;">Christian Barbosa</a>
+      <div class="header-actions">
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="#sobre" onclick="nav('pw-home', '#sobre'); return false;">Sobre</a>
+          <a href="#catalog" onclick="nav('pw-catalog'); return false;">Projetos</a>
+          <a href="#contato" onclick="nav('pw-home', '#contato'); return false;">Contato</a>
+        </nav>
+        <a class="btn btn-ghost btn-sm mobile-menu-btn" href="#catalog" onclick="nav('pw-catalog'); return false;">← Projetos</a>
+        <button class="btn btn-ghost" id="theme-btn" aria-label="Alternar tema">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="section hero-bg">
+    <div class="wrap-narrow prose">
+      <nav class="breadcrumb" aria-label="Trilha de navegação">
+        <a href="#home" onclick="nav('pw-home'); return false;">Início</a><span>/</span>
+        <a href="#catalog" onclick="nav('pw-catalog'); return false;">Projetos</a><span>/</span>
+        <span>Orquestrador de Coleta &amp; Vagas</span>
+      </nav>
+
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;margin-bottom:0.75rem">
+        <span class="badge mono">Full-Stack</span>
+        <span class="badge mono">RPA</span>
+        <span class="mono" style="font-size:0.75rem;color:var(--color-fg-muted)">2026-12 · JSON-LD CreativeWork + BreadcrumbList</span>
+      </div>
+
+      <h1 style="margin:0 0 0.75rem;font-size:clamp(1.85rem,3.5vw,2.5rem);line-height:1.18;letter-spacing:-0.025em">Orquestrador de Coleta &amp; Vagas</h1>
+      <p style="font-size:1.1rem;margin-bottom:1.25rem">Pipeline automatizado que monitora fontes de vagas, normaliza requisitos e entrega alertas deduplicados com redução de 85% no tempo manual.</p>
+
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-bottom:1.5rem">
+        <button class="btn btn-primary btn-sm" onclick="alert('Link externo demoUrl (opcional se NDA)')">Ver Demo ↗</button>
+        <button class="btn btn-outline btn-sm" onclick="alert('Link externo repoUrl (opcional se NDA)')">Repositório ↗</button>
+      </div>
+
+      <figure style="margin:0 0 2rem">
+        <div class="cover-box mono" style="min-height:220px">Imagem de Capa 16:9 · fetchpriority="high" · alt obrigatório</div>
+        <figcaption class="help" style="margin-top:0.4rem">Painel consolidado de monitoramento de vagas coletadas e deduplicadas.</figcaption>
+      </figure>
+
+      <h2>1. Contexto e Problema</h2>
+      <p>Acompanhar dezenas de portais diariamente consumia horas de trabalho repetitivo e gerava falsos positivos por anúncios republicados. Era necessário um fluxo confiável, offline-first nos testes e com baixo custo operacional.</p>
+
+      <h2>2. Solução Adotada</h2>
+      <p>O núcleo foi isolado em camadas com validação de schema, realce de código renderizado no servidor via <code>shiki/core</code> (classes CSS <code>.tok-*</code>, zero <code>style=""</code> inline) e sanitização HTML estrita:</p>
+
+      <pre class="shiki mono"><code><span class="tok-cmt">// Exemplo realçado via classes CSS (.tok-*) — CSP style-src-attr 'none'</span>
+<span class="tok-kw">export function</span> <span class="tok-fn">serializeJsonLd</span>(payload: Record&lt;<span class="tok-kw">string</span>, <span class="tok-kw">unknown</span>&gt;): <span class="tok-kw">string</span> {
+  <span class="tok-kw">return</span> JSON.<span class="tok-fn">stringify</span>(payload).<span class="tok-fn">replace</span>(<span class="tok-str">/&lt;/g</span>, <span class="tok-str">'\\u003c'</span>);
+}</code></pre>
+
+      <h2>3. Resultados e Métricas</h2>
+      <ul style="color:var(--color-fg-secondary)">
+        <li><strong class="mono">-85%</strong> no tempo semanal gasto em triagem manual.</li>
+        <li><strong class="mono">100%</strong> dos testes executáveis offline sem dependência externa.</li>
+        <li><strong class="mono">US$ 0,00/mês</strong> em custo de execução contínua.</li>
+      </ul>
+
+      <h2>4. Competências e Stack</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.5rem">
+        <span class="badge mono">Python</span><span class="badge mono">Playwright</span><span class="badge mono">TypeScript</span><span class="badge mono">SQLite</span><span class="badge mono">Docker</span>
+      </div>
+
+      <h2>5. Galeria (Lightbox &lt;dialog&gt; nativo — 0 KB React)</h2>
+      <div class="grid-3">
+        <button class="gallery-btn" onclick="openLightbox(0)">
+          <div class="cover-box mono">Tela 1 · Fluxo de Coleta</div>
+        </button>
+        <button class="gallery-btn" onclick="openLightbox(1)">
+          <div class="cover-box mono">Tela 2 · Deduplicação</div>
+        </button>
+        <button class="gallery-btn" onclick="openLightbox(2)">
+          <div class="cover-box mono">Tela 3 · Relatório Diário</div>
+        </button>
+      </div>
+      <div class="card" style="margin-top:2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+        <div>
+          <strong>Gostou deste estudo de caso?</strong>
+          <div class="help">Veja mais projetos no catálogo ou envie uma mensagem pela Home.</div>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="nav('pw-catalog')">← Todos os projetos</button>
+          <button class="btn btn-primary btn-sm" onclick="nav('pw-home', '#contato')">Entrar em contato</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="lightbox" aria-label="Visualização ampliada da galeria">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <strong id="lb-title">Imagem 1 de 3</strong>
+      <button class="btn btn-ghost btn-sm" onclick="closeLightbox()" aria-label="Fechar visualização">✕</button>
+    </div>
+    <div class="cover-box mono" id="lb-img" style="min-height:220px;margin-bottom:0.85rem"></div>
+    <p id="lb-alt" class="help" style="margin:0 0 1rem"></p>
+    <div style="display:flex;justify-content:space-between;gap:0.5rem">
+      <button class="btn btn-outline btn-sm" onclick="stepLightbox(-1)">← Anterior</button>
+      <button class="btn btn-outline btn-sm" onclick="stepLightbox(1)">Próxima →</button>
+    </div>
+  </dialog>
+
+  <script src="/assets/screen-nav.js"></script>
+  <script>
+    EngScreen.init({
+      routes: {
+        'pw-home': '/screens/home.html',
+        'pw-catalog': '/screens/catalog.html',
+        'pw-case': '/screens/case-study.html',
+        'pw-login': '/screens/admin-login.html',
+        'pw-admin': '/screens/admin-dashboard.html',
+        'pw-editor': '/screens/admin-editor.html'
+      }
+    });
+
+    const ITEMS = [
+      { title: 'Imagem 1 de 3 — Fluxo de Coleta', alt: 'Diagrama da fila de coletores assíncronos executando em paralelo.' },
+      { title: 'Imagem 2 de 3 — Deduplicação', alt: 'Comparativo de normalização de título e empresa para evitar anúncios repetidos.' },
+      { title: 'Imagem 3 de 3 — Relatório Diário', alt: 'Resumo diário com vagas ranqueadas por aderência técnica.' }
+    ];
+    let lbIdx = 0;
+    const dlg = document.getElementById('lightbox');
+    function renderLb() {
+      document.getElementById('lb-title').textContent = ITEMS[lbIdx].title;
+      document.getElementById('lb-img').textContent = ITEMS[lbIdx].title;
+      document.getElementById('lb-alt').textContent = 'alt: ' + ITEMS[lbIdx].alt;
+    }
+    function openLightbox(i) { lbIdx = i; renderLb(); dlg.showModal(); }
+    function closeLightbox() { dlg.close(); }
+    function stepLightbox(d) { lbIdx = (lbIdx + d + ITEMS.length) % ITEMS.length; renderLb(); }
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
+  </script>
+</body>
+</html>

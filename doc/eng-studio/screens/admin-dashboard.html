@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Painel (/admin)</title>
+  <link rel="stylesheet" href="/screens/tokens.css" />
+  <style>
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .admin-table th, .admin-table td { text-align: left; padding: 0.85rem 0.75rem; border-bottom: 1px solid var(--color-border); }
+    .admin-table th { color: var(--color-fg-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .desktop-only { display: none; }
+    .mobile-only { display: flex; flex-direction: column; gap: 0.85rem; }
+    @media (min-width: 768px) { .desktop-only { display: block; } .mobile-only { display: none; } }
+    .unread-card { border-left: 3px solid var(--color-accent); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <strong class="brand">Painel /admin</strong>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-sm hide-xs" onclick="nav('pw-home')">Ver site ↗</button>
+        <button class="btn btn-ghost" id="theme-btn" aria-label="Alternar tema">◐</button>
+        <button class="btn btn-outline btn-sm" onclick="nav('pw-login')">Sair</button>
+      </div>
+    </div>
+    <div class="admin-subbar">
+      <div class="wrap">
+        <div class="tab-bar" role="tablist" aria-label="Seções do painel administrativo">
+          <button class="tab-pill" role="tab" data-tab="projects" aria-selected="true">Projetos</button>
+          <button class="tab-pill" role="tab" data-tab="cv" aria-selected="false">CV</button>
+          <button class="tab-pill" role="tab" data-tab="inbox" aria-selected="false">Mensagens (2)</button>
+          <button class="tab-pill" role="tab" data-tab="backup" aria-selected="false">Backup</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section" style="padding-top:2rem">
+    <div class="wrap">
+      <!-- Aba Projetos -->
+      <section data-panel="projects">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem">
+          <div>
+            <h1 style="margin:0;font-size:1.5rem">Projetos</h1>
+            <p class="help" style="margin:0.2rem 0 0">Tabela em desktop e cards empilhados em mobile (&gt;= 360px) com troca rápida de status.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="nav('pw-editor')">+ Novo projeto</button>
+        </div>
+
+        <div class="card desktop-only" style="padding:0;overflow:hidden">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Projeto</th><th>Status</th><th>Destaque</th><th>Atualizado</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Orquestrador de Coleta &amp; Vagas</strong><div class="mono help">/projetos/orquestrador-vagas</div></td>
+                <td><span class="badge success">● Publicado</span></td>
+                <td><span class="badge mono">★ Home</span></td>
+                <td class="mono">2026-12-24</td>
+                <td>
+                  <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+                    <button class="btn btn-outline btn-sm" onclick="nav('pw-editor')">Editar</button>
+                    <button class="btn btn-outline btn-sm" onclick="nav('pw-case')">Preview</button>
+                    <button class="btn btn-danger btn-sm" onclick="openDelete('Orquestrador de Coleta & Vagas')">Excluir</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Dashboard de Observabilidade RPA</strong><div class="mono help">/projetos/observabilidade-rpa</div></td>
+                <td><span class="badge warning">○ Rascunho</span></td>
+                <td><span class="help">—</span></td>
+                <td class="mono">2026-12-25</td>
+                <td>
+                  <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+                    <button class="btn btn-outline btn-sm" onclick="nav('pw-editor')">Editar</button>
+                    <button class="btn btn-outline btn-sm" onclick="nav('pw-case')">Preview</button>
+                    <button class="btn btn-danger btn-sm" onclick="openDelete('Dashboard de Observabilidade RPA')">Excluir</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-only">
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem">
+              <strong>Orquestrador de Coleta &amp; Vagas</strong>
+              <span class="badge success">● Publicado</span>
+            </div>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.75rem">
+              <button class="btn btn-outline btn-sm" onclick="nav('pw-editor')">Editar</button>
+              <button class="btn btn-outline btn-sm" onclick="nav('pw-case')">Preview</button>
+              <button class="btn btn-danger btn-sm" onclick="openDelete('Orquestrador de Coleta & Vagas')">Excluir</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Aba CV -->
+      <section data-panel="cv" hidden>
+        <h1 style="margin:0 0 1rem;font-size:1.5rem">Currículo (CV em PDF)</h1>
+        <div class="card" style="max-width:42rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+            <div>
+              <strong>curriculo-christian-barbosa.pdf</strong>
+              <div class="mono help">312 KB · Atualizado em 2026-12-24 · Validado por magic bytes (%PDF-)</div>
+            </div>
+            <div style="display:flex;gap:0.5rem">
+              <button class="btn btn-primary btn-sm" onclick="alert('Upload 2 etapas: presign -> XMLHttpRequest -> confirm -> R2 media')">Substituir PDF</button>
+              <button class="btn btn-danger btn-sm" onclick="openDelete('Currículo PDF vigente')">Remover</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba Mensagens -->
+      <section data-panel="inbox" hidden>
+        <h1 style="margin:0 0 1rem;font-size:1.5rem">Caixa de Entrada (LGPD 12 meses)</h1>
+        <div style="display:flex;flex-direction:column;gap:0.85rem">
+          <article class="card unread-card">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem">
+              <div><span class="badge">Não lida</span> <strong style="margin-left:0.35rem">Ana Souza</strong> <span class="mono help">(ana@empresa.com)</span></div>
+              <span class="mono help">2026-12-25 05:12</span>
+            </div>
+            <p style="margin:0 0 0.75rem;color:var(--color-fg-secondary)">Olá! Vimos seu estudo de caso de RPA e gostaríamos de conversar sobre uma vaga sênior.</p>
+            <div class="alert warning" style="margin-bottom:0.75rem">⚠ Notificação por e-mail falhou no Resend — mensagem preservada com segurança aqui na caixa de entrada (RB-06).</div>
+            <div style="display:flex;gap:0.5rem">
+              <button class="btn btn-outline btn-sm">Marcar como lida</button>
+              <button class="btn btn-danger btn-sm" onclick="openDelete('Mensagem de Ana Souza')">Excluir</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Aba Backup -->
+      <section data-panel="backup" hidden>
+        <h1 style="margin:0 0 1rem;font-size:1.5rem">Exportação de Backup (JSON v1.0)</h1>
+        <div class="card" style="max-width:42rem">
+          <p style="margin-top:0;color:var(--color-fg-secondary)">Baixa 100% dos projetos (com <code>mediaManifest</code>) e mensagens ativas via <code>adminApiClient.ts</code> (<code>fetch</code> + <code>Blob</code>, preservando tratamento de <code>401 SESSION_EXPIRED</code>).</p>
+          <div class="alert warning" style="margin-bottom:1rem">Lembrete LGPD: armazene o arquivo exportado em local seguro e descarte cópias antigas com dados pessoais de contato.</div>
+          <button class="btn btn-primary" onclick="alert('Download portfolio-backup-2026-12-25.json (schemaVersion 1.0)')">Exportar JSON v1.0</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="confirm-dialog" role="alertdialog" aria-labelledby="cd-title">
+    <h2 id="cd-title" style="margin:0 0 0.5rem;font-size:1.15rem">Confirmar exclusão definitiva</h2>
+    <p id="cd-body" style="margin:0 0 1.25rem;color:var(--color-fg-secondary)"></p>
+    <div style="display:flex;justify-content:flex-end;gap:0.65rem">
+      <button class="btn btn-outline" id="cd-cancel" onclick="document.getElementById('confirm-dialog').close()">Cancelar</button>
+      <button class="btn btn-danger" onclick="document.getElementById('confirm-dialog').close()">Excluir definitivamente</button>
+    </div>
+  </dialog>
+
+  <script src="/assets/screen-nav.js"></script>
+  <script>
+    EngScreen.init({
+      routes: {
+        'pw-home': '/screens/home.html',
+        'pw-catalog': '/screens/catalog.html',
+        'pw-case': '/screens/case-study.html',
+        'pw-login': '/screens/admin-login.html',
+        'pw-admin': '/screens/admin-dashboard.html',
+        'pw-editor': '/screens/admin-editor.html'
+      }
+    });
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.getAttribute('data-panel') !== target; });
+      });
+    });
+    function openDelete(name) {
+      document.getElementById('cd-body').textContent = `Deseja excluir "${name}"? Esta ação remove o registro e mídias associadas no R2.`;
+      const d = document.getElementById('confirm-dialog');
+      d.showModal();
+      document.getElementById('cd-cancel').focus();
+    }
+  </script>
+</body>
+</html>

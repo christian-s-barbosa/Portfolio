@@ -1,0 +1,338 @@
+{
+  "summary": "Amazon DynamoDB Single-Table (portfolio_main, Provisioned 10/10 base + 10/10 GSI1 INCLUDE = 20/20 RCU/WCU Always Free) + 3 buckets segregados no Cloudflare R2. Toda expiração TTL é validada também em código.",
+  "nodes": [
+    {
+      "id": "pd-1",
+      "kind": "entity",
+      "title": "PROJECT#<id> (META)",
+      "tech": "DynamoDB + GSI1 INCLUDE",
+      "description": "GSI1PK=STATUS#<draft|published>; GSI1SK=<YYYY-MM>#<publishedAt>#<id>. GSI1 projeta só cards/listagem (exclui Markdown longo e gallery).",
+      "x": 64,
+      "y": 64,
+      "fields": [
+        {
+          "name": "PK / SK",
+          "type": "PROJECT#<ulid> · META",
+          "key": "PK"
+        },
+        {
+          "name": "slug",
+          "type": "string (2..80)",
+          "key": "UK"
+        },
+        {
+          "name": "title, summary",
+          "type": "string",
+          "key": ""
+        },
+        {
+          "name": "areas[], tags[]",
+          "type": "ProjectArea[], string[]",
+          "key": ""
+        },
+        {
+          "name": "coverImage",
+          "type": "ImageAsset (alt 3..200)",
+          "key": ""
+        },
+        {
+          "name": "gallery[]",
+          "type": "ImageAsset[] (<= 5)",
+          "key": ""
+        },
+        {
+          "name": "markdown sections",
+          "type": "fora do GSI1",
+          "key": ""
+        },
+        {
+          "name": "featured, status",
+          "type": "bool · draft|published",
+          "key": "GSI"
+        },
+        {
+          "name": "projectDate, publishedAt",
+          "type": "YYYY-MM? · ISO-8601?",
+          "key": "GSI"
+        }
+      ],
+      "links": [
+        { "stage": "api-contracts", "target": "pe-proj-crud", "label": "CRUD Projetos" },
+        { "stage": "wireframes", "target": "pw-catalog", "label": "Catálogo" },
+        { "stage": "architecture", "target": "pa-5", "label": "DynamoDB" }
+      ]
+    },
+    {
+      "id": "pd-2",
+      "kind": "entity",
+      "title": "SLUG#<slug> (LOCK)",
+      "tech": "TransactWriteItems",
+      "description": "Garante unicidade atômica de slug e resolução O(1) de /projetos/:slug.",
+      "x": 512,
+      "y": 64,
+      "fields": [
+        {
+          "name": "PK / SK",
+          "type": "SLUG#<slug> · LOCK",
+          "key": "PK"
+        },
+        {
+          "name": "projectId",
+          "type": "ULID",
+          "key": "FK"
+        },
+        {
+          "name": "updatedAt",
+          "type": "ISO-8601",
+          "key": ""
+        }
+      ],
+      "links": [
+        { "stage": "wireframes", "target": "pw-case", "label": "/projetos/:slug" },
+        { "stage": "flows", "target": "pf-7", "label": "TransactWrite" }
+      ]
+    },
+    {
+      "id": "pd-3",
+      "kind": "entity",
+      "title": "STAGED_UPLOAD#<uuid>",
+      "tech": "DynamoDB TTL (+24h)",
+      "description": "Rastreia imagem já validada por magic bytes em portfolio-staging/verified/ aguardando POST/PATCH do projeto.",
+      "x": 512,
+      "y": 336,
+      "fields": [
+        {
+          "name": "PK / SK",
+          "type": "STAGED_UPLOAD#<uuid>",
+          "key": "PK"
+        },
+        {
+          "name": "purpose",
+          "type": "cover | gallery",
+          "key": ""
+        },
+        {
+          "name": "stagingKey",
+          "type": "verified/<uuid>.<ext>",
+          "key": ""
+        },
+        {
+          "name": "mimeType, sizeBytes",
+          "type": "ImageMime · <= 2 MB",
+          "key": ""
+        },
+        {
+          "name": "expiresAt",
+          "type": "Epoch (+24h)",
+          "key": "TTL"
+        }
+      ],
+      "links": [
+        { "stage": "api-contracts", "target": "pe-uploads", "label": "Presign/Confirm" },
+        { "stage": "flows", "target": "pf-6", "label": "Upload 2 Etapas" },
+        { "stage": "wireframes", "target": "pw-editor", "label": "Editor" }
+      ]
+    },
+    {
+      "id": "pd-4",
+      "kind": "entity",
+      "title": "CONFIG#CV (CURRENT)",
+      "tech": "DynamoDB O(1)",
+      "description": "Metadados do CV PDF vigente; ausência oculta botão público (RB-03).",
+      "x": 64,
+      "y": 640,
+      "fields": [
+        {
+          "name": "PK / SK",
+          "type": "CONFIG#CV · CURRENT",
+          "key": "PK"
+        },
+        {
+          "name": "key, url",
+          "type": "cv/<uuid>.pdf",
+          "key": ""
+        },
+        {
+          "name": "fileName, sizeBytes",
+          "type": "string · <= 5 MB",
+          "key": ""
+        },
+        {
+          "name": "updatedAt",
+          "type": "ISO-8601",
+          "key": ""
+        }
+      ],
+      "links": [
+        { "stage": "api-contracts", "target": "pe-cv", "label": "API CV" },
+        { "stage": "api-contracts", "target": "pe-util", "label": "GET /cv" }
+      ]
+    },
+    {
+      "id": "pd-8",
+      "kind": "database",
+      "title": "Cloudflare R2 (3 Buckets)",
+      "tech": "S3 API path-style (US$ 0)",
+      "description": "Segregação estrita entre staging não validado, mídia pública imutável e state IaC.",
+      "x": 512,
+      "y": 688,
+      "fields": [
+        {
+          "name": "portfolio-staging",
+          "type": "Privado · Lifecycle 24h",
+          "key": ""
+        },
+        {
+          "name": "portfolio-media",
+          "type": "Público · media.<dom>",
+          "key": ""
+        },
+        {
+          "name": "portfolio-iac-state",
+          "type": "Privado · OpenTofu lock",
+          "key": ""
+        }
+      ],
+      "links": [
+        { "stage": "architecture", "target": "pa-6", "label": "R2 na Arquitetura" },
+        { "stage": "api-contracts", "target": "pe-uploads", "label": "Uploads R2" }
+      ]
+    },
+    {
+      "id": "pd-6",
+      "kind": "entity",
+      "title": "AUTH, SESSIONS & RECOVERY",
+      "tech": "scrypt + SHA-256 + TTL",
+      "description": "AUTH#OWNER (credencial), SESSIONS#OWNER (24h abs / 2h idle, debounce 5m) e RECOVERY#<hash> (30m uso único transacional).",
+      "x": 864,
+      "y": 64,
+      "fields": [
+        {
+          "name": "AUTH#OWNER",
+          "type": "email, hash, salt",
+          "key": "PK"
+        },
+        {
+          "name": "SESSIONS#OWNER",
+          "type": "SESSION#<sha256> (24h/2h)",
+          "key": "TTL"
+        },
+        {
+          "name": "RECOVERY#<hash>",
+          "type": "used, expiresAt (+30m)",
+          "key": "TTL"
+        }
+      ],
+      "links": [
+        { "stage": "api-contracts", "target": "pe-auth-login", "label": "Auth Login" },
+        { "stage": "api-contracts", "target": "pe-auth-rec", "label": "Recuperação" },
+        { "stage": "wireframes", "target": "pw-login", "label": "Tela Login" }
+      ]
+    },
+    {
+      "id": "pd-7",
+      "kind": "entity",
+      "title": "RL#<scope>#<key>",
+      "tech": "Rate Limit & Lockout TTL",
+      "description": "Contadores login/login_global/recovery/contact com chave HMAC(IP /64).",
+      "x": 960,
+      "y": 352,
+      "fields": [
+        {
+          "name": "PK / SK",
+          "type": "RL#<scope>#<key> · STATE",
+          "key": "PK"
+        },
+        {
+          "name": "count, windowResetAt",
+          "type": "number · Epoch",
+          "key": ""
+        },
+        {
+          "name": "lockedUntil, expiresAt",
+          "type": "Epoch? · TTL",
+          "key": "TTL"
+        }
+      ],
+      "links": [
+        { "stage": "api-contracts", "target": "pe-auth-login", "label": "Lockout Login" },
+        { "stage": "api-contracts", "target": "pe-contact", "label": "Rate Limit 5/h" }
+      ]
+    },
+    {
+      "id": "pd-5",
+      "kind": "entity",
+      "title": "INBOX (MSG#<ulid>)",
+      "tech": "DynamoDB TTL (+365d)",
+      "description": "Caixa de entrada de contato (Query DESC com loop LastEvaluatedKey + filtro expiresAt > now para LGPD).",
+      "x": 960,
+      "y": 640,
+      "fields": [
+        {
+          "name": "PK / SK",
+          "type": "INBOX · MSG#<ulid>",
+          "key": "PK"
+        },
+        {
+          "name": "name, email, message",
+          "type": "texto puro",
+          "key": ""
+        },
+        {
+          "name": "read",
+          "type": "boolean",
+          "key": ""
+        },
+        {
+          "name": "emailDeliveryStatus",
+          "type": "pending | sent | failed",
+          "key": ""
+        },
+        {
+          "name": "expiresAt",
+          "type": "Epoch (+365d)",
+          "key": "TTL"
+        }
+      ],
+      "links": [
+        { "stage": "api-contracts", "target": "pe-contact", "label": "POST /api/contact" },
+        { "stage": "api-contracts", "target": "pe-inbox", "label": "API Mensagens" },
+        { "stage": "wireframes", "target": "pw-admin", "label": "Painel /admin" }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "pde-1",
+      "from": "pd-2",
+      "to": "pd-1",
+      "label": "resolve slug -> id"
+    },
+    {
+      "id": "pde-2",
+      "from": "pd-3",
+      "to": "pd-1",
+      "label": "promove no save"
+    },
+    {
+      "id": "pde-3",
+      "from": "pd-3",
+      "to": "pd-8",
+      "label": "staging -> media"
+    },
+    {
+      "id": "pde-4",
+      "from": "pd-1",
+      "to": "pd-8",
+      "label": "coverImage + gallery"
+    },
+    {
+      "id": "pde-5",
+      "from": "pd-4",
+      "to": "pd-8",
+      "label": "cv/<uuid>.pdf"
+    }
+  ],
+  "notes": [],
+  "updatedAt": "2026-12-25T16:32:55.309Z"
+}

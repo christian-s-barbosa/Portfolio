@@ -1,0 +1,92 @@
+{
+  "projectName": "Portfolio",
+  "description": "Portfólio pessoal SSR (Astro + React Islands + TypeScript + Tailwind) em AWS Always Free + Cloudflare R2/DNS/Turnstile + Resend com custo operacional US$ 0,00/mês, WCAG 2.1 AA, SEO e painel /admin.",
+  "preset": "full",
+  "updatedAt": "2026-12-25T06:50:00.000Z",
+  "presets": {
+    "full": {
+      "label": "Completo (7 etapas)",
+      "stages": ["requirements", "flows", "architecture", "data-model", "api-contracts", "wireframes", "execution"]
+    },
+    "backend": {
+      "label": "Backend / API (6 etapas)",
+      "stages": ["requirements", "flows", "architecture", "data-model", "api-contracts", "execution"]
+    },
+    "lean": {
+      "label": "Enxuto / MVP (3 etapas)",
+      "stages": ["requirements", "architecture", "execution"]
+    }
+  },
+  "stages": [
+    {
+      "id": "requirements",
+      "title": "Requisitos & Escopo",
+      "shortTitle": "Requisitos",
+      "page": "/pages/requirements.html",
+      "mode": "structured",
+      "enabled": true,
+      "status": "approved",
+      "description": "Fase 1 validada: RF-01 a RF-14, RNF-01 a RNF-09 (Desempenho, SEO, WCAG 2.1 AA, Segurança, Custo Zero, LGPD) e RB-01 a RB-12."
+    },
+    {
+      "id": "flows",
+      "title": "Fluxos & Comportamento",
+      "shortTitle": "Fluxos",
+      "page": "/pages/flows.html",
+      "mode": "canvas",
+      "enabled": true,
+      "status": "approved",
+      "description": "Fase 2 validada: jornada pública SSR, contato resiliente com Turnstile/INBOX/Resend, auth /admin e upload 2 etapas com magic bytes."
+    },
+    {
+      "id": "architecture",
+      "title": "Arquitetura, ADRs, Segurança & SEO",
+      "shortTitle": "Arquitetura",
+      "page": "/pages/architecture.html",
+      "mode": "canvas",
+      "enabled": true,
+      "status": "approved",
+      "description": "Fase 3 validada + refinamentos Fase 4: AWS Always Free + Cloudflare R2/DNS/Turnstile + Resend, ADRs, Segurança (D-15) e UI/UX/A11y/SEO (D-14)."
+    },
+    {
+      "id": "data-model",
+      "title": "Modelagem de Dados (DynamoDB + R2)",
+      "shortTitle": "Dados (ERD)",
+      "page": "/pages/data-model.html",
+      "mode": "canvas",
+      "enabled": true,
+      "status": "approved",
+      "description": "Single-Table Design portfolio_main (20/20 RCU/WCU, GSI1 INCLUDE, TTL nativo) + 3 buckets Cloudflare R2 segregados."
+    },
+    {
+      "id": "api-contracts",
+      "title": "APIs, SSR & Contratos (DTOs)",
+      "shortTitle": "APIs & DTOs",
+      "page": "/pages/api-contracts.html",
+      "mode": "structured",
+      "enabled": true,
+      "status": "approved",
+      "description": "Fase 4 validada: rotas públicas SSR, /cv, /sitemap.xml, POST /api/contact e /admin/api/* com envelope JSON unificado e CSRF/Auth."
+    },
+    {
+      "id": "wireframes",
+      "title": "UI, DESIGN.md & Telas HTML",
+      "shortTitle": "Telas HTML",
+      "page": "/pages/wireframes.html",
+      "mode": "canvas",
+      "enabled": true,
+      "status": "approved",
+      "description": "Fase 4 validada: protótipos HTML navegáveis fiéis ao DESIGN.md (Minimalista Técnico Dark + Light, Opção 1 Grid+Glow+Faixas, WCAG 2.1 AA, 360px–1440px)."
+    },
+    {
+      "id": "execution",
+      "title": "Plano Fase 5, Tarefas & Testes",
+      "shortTitle": "Execução",
+      "page": "/pages/execution.html",
+      "mode": "structured",
+      "enabled": true,
+      "status": "draft",
+      "description": "Quebra spec-first para Fase 5 (Desenvolvimento) + estratégia de testes, SAST, audit, axe/WCAG e Lighthouse SEO/CWV."
+    }
+  ]
+}

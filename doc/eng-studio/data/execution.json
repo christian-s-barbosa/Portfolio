@@ -1,0 +1,88 @@
+{
+  "tasks": [
+    {
+      "id": "pt-0",
+      "title": "Fechar Gate humano da Fase 4 + sincronizar 7 refinamentos na Fase 3",
+      "detail": "Validar 04-design-modulos.md, DESIGN.md e telas HTML; marcar PQ-06 resolvida e sincronizar 03-arquitetura.md.",
+      "req": "PQ-06",
+      "priority": "Alta",
+      "column": "done"
+    },
+    {
+      "id": "pt-1",
+      "title": "F5.1 — Bootstrap Astro SSR (mode: middleware) + Tailwind + tokens DESIGN.md",
+      "detail": "Configurar astro.config.mjs (checkOrigin: false, inlineStylesheets: 'never'), fontes @fontsource-variable, tokens.css, shiki.css, server.ts e generate-csp-hashes.ts.",
+      "req": "RNF-01",
+      "priority": "Alta",
+      "column": "todo"
+    },
+    {
+      "id": "pt-2",
+      "title": "F5.2 — Camada domain/ + testes unitários puros",
+      "detail": "Schemas Zod, slug.ts, projectRules.ts, magicBytes.ts (AVIF/JPEG/PNG/WebP/PDF; bloqueio SVG), markdown.ts (Shiki JS engine + sanitização), ipNormalizer.ts e jsonLd.ts.",
+      "req": "RB-01..12",
+      "priority": "Alta",
+      "column": "todo"
+    },
+    {
+      "id": "pt-3",
+      "title": "F5.3 — Adaptadores infrastructure/ + middlewares HTTP",
+      "detail": "DynamoDB repos (Single-Table, GSI1, TransactWrite, BatchGet), R2 storage, Resend, Turnstile, SSM singleton, LoggerPort com redação e middleware.ts (errorMapper + securityHeaders + csrfGuard + adminAuthGuard).",
+      "req": "RNF-05",
+      "priority": "Alta",
+      "column": "todo"
+    },
+    {
+      "id": "pt-4",
+      "title": "F5.4 — Rotas públicas SSR + ContactFormIsland + SEO",
+      "detail": "Implementar /, /projetos, /projetos/:slug, /404, /cv, /sitemap.xml, /robots.txt, lightbox <dialog> e POST /api/contact resiliente.",
+      "req": "RF-01..09",
+      "priority": "Alta",
+      "column": "todo"
+    },
+    {
+      "id": "pt-5",
+      "title": "F5.5 — Painel /admin (Login, Recuperação, Projetos, Upload R2, CV, INBOX, Backup)",
+      "detail": "Implementar AdminAppIsland, AdminLoginIsland, AdminRecoveryIsland, preview autenticado, XMLHttpRequest <progress>, guarda EX-12 e retenção 401 EX-02.",
+      "req": "RF-10..14",
+      "priority": "Alta",
+      "column": "todo"
+    },
+    {
+      "id": "pt-6",
+      "title": "F6 & F7 — Suíte completa (A11y/SEO/Segurança) + OpenTofu IaC + Deploy Always Free",
+      "detail": "Rodar axe-core, Lighthouse, npm audit, SAST, testes E2E Playwright; provisionar AWS + Cloudflare R2/DNS/Turnstile + Resend + monitor uptime.",
+      "req": "RNF-02..07",
+      "priority": "Média",
+      "column": "todo"
+    }
+  ],
+  "tests": [
+    {
+      "id": "ptst-1",
+      "title": "Unitários domain/ (Vitest)",
+      "scenario": "Regras draft vs published, ordenação GSI1SK, fallback slug, magic bytes (JPEG/PNG/WebP/AVIF mif1/PDF/SVG), sanitização XSS, escape JSON-LD e normalização IPv6 /64.",
+      "status": "pending"
+    },
+    {
+      "id": "ptst-2",
+      "title": "Integração HTTP & Segurança (server.ts + middleware.ts)",
+      "scenario": "X-Origin-Verify 403/503, /healthz loopback-only, csrfGuard Origin-first, precedência lockout antes de login_global, rollback compensatório R2 e redação de PII em logs.",
+      "status": "pending"
+    },
+    {
+      "id": "ptst-3",
+      "title": "E2E + Acessibilidade (Playwright + axe-core)",
+      "scenario": "Fluxos públicos e /admin em 360px e 1440px (Light e Dark), zero violações WCAG 2.1 AA, trap de foco no <dialog> lightbox e preservação de rascunho em 401.",
+      "status": "pending"
+    },
+    {
+      "id": "ptst-4",
+      "title": "Auditoria SEO, Performance & Segurança (Lighthouse + npm audit + SAST)",
+      "scenario": "Core Web Vitals (CLS <= 0,1), metadados/canonical/JSON-LD, zero segredos expostos, 0 vulnerabilidades altas/críticas e validação do csp-hashes.json no build.",
+      "status": "pending"
+    }
+  ],
+  "notes": [],
+  "updatedAt": "2026-12-25T06:50:00.000Z"
+}
