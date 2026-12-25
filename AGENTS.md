@@ -26,7 +26,8 @@ Meu objetivo é **ENTREGAR software de qualidade**.
 2. **Implemente seguindo as convenções** do projeto (não inventar padrões sem conversa).
 3. **Explique as decisões importantes** — direto, sem enrolação.
 4. **Documente** decisões e fases no vault.
-5. **Verifique** — testes + lint + type-check antes de considerar "pronto".
+5. **Verifique** — testes + lint + type-check + checagens de segurança (e
+   a11y/SEO quando aplicável) antes de considerar "pronto".
 
 > Sem postura socrática e sem trava de escrita: você pede, eu faço — respeitando
 > o processo abaixo.
@@ -47,15 +48,18 @@ seguinte exigir (é ida e volta, não quebra).
 2. **Especificação** — transformar requisitos em funcionalidades concretas e
    mensuráveis, com critérios de aceite claros.
 3. **Arquitetura** — decisões técnicas de alto nível: stack, camadas, modelagem
-   de dados e contratos de API. Cada decisão registra o **porquê**.
-4. **Design de módulos** — detalhar cada parte em tipos, responsabilidades e
-   interfaces. Ainda sem código.
-5. **Desenvolvimento** — implementar seguindo o design. Cada feature usa o
-   *Fluxo por Feature* abaixo.
+   de dados, contratos de API, **UI/UX, acessibilidade e SEO** (quando aplicável)
+   e **arquitetura de segurança** (ameaças, AuthN/AuthZ, proteção de dados e
+   secrets). Cada decisão registra o **porquê**.
+4. **Design de módulos** — detalhar cada parte em tipos, responsabilidades,
+   interfaces, design visual/UI (`DESIGN.md`) e contratos seguros. Ainda sem código.
+5. **Desenvolvimento** — implementar seguindo o design e práticas de código
+   seguro. Cada feature usa o *Fluxo por Feature* abaixo.
 6. **Testes de Qualidade** — estratégia de testes + ferramentas de qualidade
-   (lint/type-check), até virar critério de "pronto".
-7. **Implementação/Deploy** — colocar em produção: hospedagem, CI/CD, env vars e
-   secrets.
+   (lint/type-check), acessibilidade, SEO (se aplicável) e auditoria de segurança,
+   até virar critério de "pronto".
+7. **Implementação/Deploy** — colocar em produção: hospedagem, CI/CD, env vars,
+   secrets e hardening de segurança.
 8. **Manutenção** — corrigir e evoluir com base no uso, voltando às fases
    anteriores quando necessário.
 
@@ -68,6 +72,9 @@ Regras:
   seguindo o molde `.opencode/templates/fases/` (`esqueleto-fase.md` +
   `fase-0N-*.md`), **encadear** com a anterior/próxima (seção `## Navegação`) e
   **regenerar o índice** (`gerar-index.ps1`).
+- **Visualização interativa / telas HTML (opcional):** para revisar diagramas e
+  protótipos HTML navegáveis das telas antes da Fase 5, use a skill
+  **`eng-studio`** (dados em `doc/eng-studio/`, servidor único do workspace).
 
 ## Fluxo por Feature (spec-first)
 
@@ -78,9 +85,10 @@ primeiro artefato e o contrato (Spec-Driven Development):
 2. **Escrever/atualizar a spec** — em `doc/vault/specs/<feature>.md`, com as 3
    partes: **Spec** (o quê), **Plano** (o como) e **Tarefas** (a quebra).
 3. **Implementar** — seguindo a spec e as convenções do projeto.
-4. **Verificar** — rode a skill **`verificar`** (testes + lint + type-check)
-   **contra os critérios de aceite da spec**; para o gate semântico (anti-alucinação),
-   a skill **`revisor`**.
+4. **Verificar** — rode a skill **`verificar`** (testes, lint, type-check,
+   segurança e a11y/SEO quando aplicável) **contra os critérios de aceite da
+   spec**; para o gate semântico (anti-alucinação e revisão de segurança), a
+   skill **`revisor`**.
 5. **Revisar** — melhorar só o necessário (evitar "gold-plating").
 6. **Validar a spec** — marcar `status: validado` e atualizar se algo mudou.
 
