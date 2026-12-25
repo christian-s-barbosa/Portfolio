@@ -14,7 +14,7 @@
       "detail": "Configurar astro.config.mjs (checkOrigin: false, inlineStylesheets: 'never'), fontes @fontsource-variable, tokens.css, shiki.css, server.ts e generate-csp-hashes.ts.",
       "req": "RNF-01",
       "priority": "Alta",
-      "column": "todo"
+      "column": "done"
     },
     {
       "id": "pt-2",

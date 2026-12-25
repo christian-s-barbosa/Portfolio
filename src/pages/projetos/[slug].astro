@@ -1,0 +1,37 @@
+---
+import { getContainer } from '@/infrastructure/container';
+import PublicLayout from '@/presentation/layouts/PublicLayout.astro';
+
+const { env, isStubMode } = getContainer();
+const slug = Astro.params.slug ?? 'projeto';
+const isNotFound = !isStubMode && slug !== 'stub-slug';
+
+if (isNotFound) {
+  Astro.response.status = 404;
+}
+
+const caseStudyJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: `Estudo de caso: ${slug}`,
+  url: `${env.PUBLIC_SITE_URL}/projetos/${encodeURIComponent(slug)}`,
+};
+---
+
+<PublicLayout
+  title={isNotFound ? 'Projeto não encontrado — Portfolio' : `Estudo de caso (${slug}) — Portfolio`}
+  description="Estudo de caso técnico com realce de código via classes CSS Shiki."
+  {...(!isNotFound ? { canonicalUrl: `${env.PUBLIC_SITE_URL}/projetos/${encodeURIComponent(slug)}` } : {})}
+  noindex={isNotFound}
+  jsonLd={isNotFound ? [] : [caseStudyJsonLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-16">
+    <h1 class="text-3xl font-bold tracking-tight text-fg">
+      {isNotFound ? 'Projeto não encontrado' : `Estudo de caso: ${slug}`}
+    </h1>
+    <div class="prose-tech mt-6">
+      <p>Exemplo de bloco de código usando classes CSS sem atributos style inline:</p>
+      <pre class="shiki"><code><span class="tok-kw">const</span> <span class="tok-fn">status</span> = <span class="tok-str">'ok'</span>; <span class="tok-cmt">// zero inline styles</span></code></pre>
+    </div>
+  </article>
+</PublicLayout>

@@ -1,0 +1,42 @@
+/* Syntax Highlighting via classes CSS (shiki/core sem style="" inline) */
+
+pre.shiki {
+  background-color: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+pre.shiki code {
+  font-family: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.tok-kw {
+  color: var(--code-kw);
+}
+
+.tok-str {
+  color: var(--code-str);
+}
+
+.tok-num {
+  color: var(--code-num);
+}
+
+.tok-cmt {
+  color: var(--code-cmt);
+  font-style: italic;
+}
+
+.tok-fn {
+  color: var(--code-fn);
+}

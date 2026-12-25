@@ -1,0 +1,19 @@
+---
+import { getContainer } from '@/infrastructure/container';
+import PublicLayout from '@/presentation/layouts/PublicLayout.astro';
+
+const { env } = getContainer();
+---
+
+<PublicLayout
+  title="Projetos — Portfolio"
+  description="Catálogo de projetos em Full-Stack, Ciência de Dados e RPA."
+  canonicalUrl={`${env.PUBLIC_SITE_URL}/projetos`}
+>
+  <section class="mx-auto max-w-5xl px-4 py-16">
+    <h1 class="text-3xl font-bold tracking-tight text-fg">Projetos</h1>
+    <p class="mt-3 text-fg-secondary">
+      Catálogo público SSR sem ilhas React (implementação completa na F5.4).
+    </p>
+  </section>
+</PublicLayout>

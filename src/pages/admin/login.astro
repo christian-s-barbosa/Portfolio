@@ -1,0 +1,10 @@
+---
+import { AdminLoginIsland } from '@/presentation/components/islands/AdminLoginIsland';
+import AdminLayout from '@/presentation/layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Login Administrativo — Portfolio">
+  <div class="mx-auto max-w-5xl px-4 py-16">
+    <AdminLoginIsland client:load />
+  </div>
+</AdminLayout>
