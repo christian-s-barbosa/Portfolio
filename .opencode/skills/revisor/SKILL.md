@@ -19,8 +19,11 @@ quebram isso.
 ## Fluxo
 
 1. **Gerar** o output (normal).
-2. **2 revisores independentes** — dispare **dois subagentes** (ferramenta `task`),
-   com o **mesmo rubric**, e **nenhum vê o outro**.
+2. **2 revisores independentes** — dispare **dois subagentes** (`invoke_subagent`/`task`),
+   com o **mesmo rubric**, e **nenhum vê o outro**, usando modelos de **nível baixo/leve**:
+   - **Revisor 1:** `flash` (modelo leve/rápido).
+   - **Revisor 2:** **Claude nível baixo** (ex.: Haiku / Sonnet Low), com **fallback automático para `Gemini Helium (Low)`** quando Claude não estiver disponível no ambiente atual.
+   - *Evite herdar modelos pesados (`inherit`, `pro`, `High`, `XHigh`, `Neon`, `Carbon`) nos revisores por padrão.*
 3. **Gate:** os **dois** precisam passar. Se **um** reprovar, reprovou (o ponto
    cego do outro é justamente o que queremos pegar).
 4. **Consertar** só o apontado; **re-revisar** com revisores **novos** (até **3
