@@ -3,12 +3,12 @@ fase: 5
 titulo: Desenvolvimento
 data: 2026-12-25
 formato: por-feature
-status: em-andamento
+status: validado
 ---
 
 # Fase 5 — Desenvolvimento
 
-> **Status:** em-andamento
+> **Status:** validado
 > **Fase:** 5 de 8
 > **Formato do registro vivo:** `por-feature`
 > **Contratos de entrada:** [[04-design-modulos]] · [[DESIGN]] · [[03-arquitetura]]
@@ -68,7 +68,7 @@ Workflow `.github/workflows/ci.yml` disparado automaticamente em todo `push` e `
 | **F5.2** | Camada `domain/` pura + testes unitários | `RB-01`–`RB-12`, `EX-05`–`EX-08`, `PQ-10`, `PQ-11` | `domain/project/*`, `domain/cv/*`, `domain/contact/*`, `domain/auth/*`, `domain/upload/*`, `domain/backup/*`, `domain/content/*`, `domain/seo/*`, `domain/security/ipNormalizer.ts` | [[f5-2-camada-domain]] | `feat/f5-2-camada-domain` | `validado` |
 | **F5.3** | Adaptadores `infrastructure/` + Casos de Uso + Middlewares HTTP | `RF-06`–`RF-14`, `RNF-05`, `RNF-06`, `EX-01`–`EX-10` | `application/ports/*`, `application/use-cases/*`, `infrastructure/dynamodb/*`, `r2MediaStorage.ts`, `resendEmailNotifier.ts`, `turnstileVerifier.ts`, `scryptPasswordHasher.ts`, `cryptoIdGenerator.ts`, `cloudfrontInvalidator.ts`, `cookies.ts`, `csrfGuard.ts`, `requestIp.ts`, `cacheHeaders.ts`, `middleware.ts` | [[f5-3-infra-usecases-http]] | `feat/f5-3-infra-usecases-http` | `validado` |
 | **F5.4** | Rotas públicas SSR + `ContactFormIsland` + Lightbox + SEO | `RF-01`–`RF-09`, `RB-02`–`RB-07`, `RB-11`, `RB-12`, `RNF-01`–`RNF-04` | `presentation/layouts/PublicLayout.astro`, `presentation/components/public/*`, `ContactFormIsland.tsx`, `pages/index.astro`, `pages/projetos/*`, `pages/404.astro`, `pages/cv.ts`, `pages/sitemap.xml.ts`, `pages/robots.txt.ts`, `pages/api/contact.ts` | [[f5-4-rotas-publicas-seo]] | `feat/f5-4-rotas-publicas-seo` | `validado` |
-| **F5.5** | Painel `/admin` (Auth, Projetos, Upload R2, CV, INBOX, Backup) | `RF-10`–`RF-14`, `RB-01`, `RB-07`–`RB-10`, `EX-01`–`EX-12` | `AdminLayout.astro`, `AdminLoginIsland.tsx`, `AdminRecoveryIsland.tsx`, `AdminAppIsland.tsx`, `presentation/components/admin/*`, `adminApiClient.ts`, `pages/admin/**` | *(planejada)* | — | `planejada` |
+| **F5.5** | Painel `/admin` (Auth, Projetos, Upload R2, CV, INBOX, Backup) | `RF-10`–`RF-14`, `RB-01`, `RB-07`–`RB-10`, `EX-01`–`EX-12` | `AdminLayout.astro`, `AdminLoginIsland.tsx`, `AdminRecoveryIsland.tsx`, `AdminAppIsland.tsx`, `presentation/components/admin/*`, `adminApiClient.ts`, `pages/admin/**` | [[f5-5-painel-admin]] | `feat/f5-5-painel-admin` | `validado` |
 
 ---
 
@@ -87,10 +87,10 @@ Workflow `.github/workflows/ci.yml` disparado automaticamente em todo `push` e `
 ---
 
 ## Definição de pronto (Fase 5)
-- [ ] Todas as features (`F5.1`–`F5.5`) com spec `status: validado`, implementadas em branches curtas e aprovadas pelos gates `verificar` + `revisor`
-- [ ] CI verde em todos os commits/PRs (build + typecheck + lint + testes + cobertura + audit + security scan)
-- [ ] Todos os desvios em relação à Fase 4 documentados e rastreados nesta página
-- [ ] Nenhuma pendência bloqueante para a Fase 6 (Testes de Qualidade)
+- [x] Todas as features (`F5.1`–`F5.5`) com spec `status: validado`, implementadas em branches curtas e aprovadas pelos gates `verificar` + `revisor`
+- [x] CI verde em todos os commits/PRs (build + typecheck + lint + testes + cobertura + audit + security scan)
+- [x] Todos os desvios em relação à Fase 4 documentados e rastreados nesta página
+- [x] Nenhuma pendência bloqueante para a Fase 6 (Testes de Qualidade)
 
 ## Navegação
 ← Anterior: [[04-design-modulos]] · → Próxima: [[06-testes-qualidade]]

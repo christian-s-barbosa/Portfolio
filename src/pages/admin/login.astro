@@ -3,8 +3,8 @@ import { AdminLoginIsland } from '@/presentation/components/islands/AdminLoginIs
 import AdminLayout from '@/presentation/layouts/AdminLayout.astro';
 ---
 
-<AdminLayout title="Login Administrativo — Portfolio">
-  <div class="mx-auto max-w-5xl px-4 py-16">
+<AdminLayout title="Login Administrativo — Portfolio" showMinimalHeader={true}>
+  <div class="tech-hero-surface flex min-h-[calc(100dvh-4rem)] items-center justify-center px-4 py-12">
     <AdminLoginIsland client:load />
   </div>
 </AdminLayout>

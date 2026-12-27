@@ -1,6 +1,6 @@
 ﻿---
 tipo: index
-atualizado: 2026-12-25
+atualizado: 2026-12-27
 ---
 
 # Portfolio
@@ -21,3 +21,11 @@ atualizado: 2026-12-25
 - [[engenharia-software/03-arquitetura|03-arquitetura]]
 - [[engenharia-software/04-insumo-design|04-insumo-design]]
 - [[engenharia-software/04-design-modulos|04-design-modulos]]
+- [[engenharia-software/05-desenvolvimento|05-desenvolvimento]]
+
+## specs
+- [[specs/f5-1-fundacao-ssr|f5-1-fundacao-ssr]]
+- [[specs/f5-2-camada-domain|f5-2-camada-domain]]
+- [[specs/f5-3-infra-usecases-http|f5-3-infra-usecases-http]]
+- [[specs/f5-4-rotas-publicas-seo|f5-4-rotas-publicas-seo]]
+- [[specs/f5-5-painel-admin|f5-5-painel-admin]]
