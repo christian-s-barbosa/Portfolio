@@ -30,11 +30,12 @@ function escapeHtml(text: string): string {
 }
 
 export function isApiPathname(pathname: string): boolean {
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   return (
-    pathname === '/api' ||
-    pathname.startsWith('/api/') ||
-    pathname === '/admin/api' ||
-    pathname.startsWith('/admin/api/')
+    clean === '/api' ||
+    clean.startsWith('/api/') ||
+    clean === '/admin/api' ||
+    clean.startsWith('/admin/api/')
   );
 }
 

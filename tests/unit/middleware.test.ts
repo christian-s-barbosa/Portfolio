@@ -21,6 +21,7 @@ describe('securityMiddleware.ts', () => {
       async () => new Response('<html>ok</html>', { status: 200 }),
       {
         requestId: preAssignedId,
+        publicSiteUrl: 'https://portfolio.example.com',
         nodeEnv: 'test',
         isStubMode: false,
         mediaPublicUrl: 'https://media.example.com',
@@ -49,6 +50,7 @@ describe('securityMiddleware.ts', () => {
       },
       {
         requestId: preAssignedId,
+        publicSiteUrl: 'https://portfolio.example.com',
         nodeEnv: 'test',
         isStubMode: false,
         mediaPublicUrl: 'https://media.example.com',
@@ -67,6 +69,7 @@ describe('securityMiddleware.ts', () => {
       '/admin/login',
       async () => new Response('<html>login</html>', { status: 200 }),
       {
+        publicSiteUrl: 'https://portfolio.example.com',
         nodeEnv: 'test',
         isStubMode: false,
         mediaPublicUrl: 'https://media.example.com',
@@ -88,6 +91,7 @@ describe('securityMiddleware.ts', () => {
         });
       },
       {
+        publicSiteUrl: 'https://portfolio.example.com',
         nodeEnv: 'test',
         isStubMode: false,
         mediaPublicUrl: 'https://media.example.com',
@@ -115,6 +119,7 @@ describe('securityMiddleware.ts', () => {
       '/api/contact',
       async () => new Response('ok', { status: 200 }),
       {
+        publicSiteUrl: 'https://portfolio.example.com',
         nodeEnv: 'production',
         isStubMode: false,
         mediaPublicUrl: 'https://media.example.com',
@@ -142,6 +147,7 @@ describe('securityMiddleware.ts', () => {
       '/',
       async () => new Response('<html>home</html>', { status: 200 }),
       {
+        publicSiteUrl: 'https://portfolio.example.com',
         nodeEnv: 'test',
         isStubMode: true,
         mediaPublicUrl: 'https://media.example.com',

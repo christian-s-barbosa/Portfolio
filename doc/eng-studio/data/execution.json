@@ -30,7 +30,7 @@
       "detail": "DynamoDB repos (Single-Table, GSI1, TransactWrite, BatchGet), R2 storage, Resend, Turnstile, SSM singleton, LoggerPort com redação e middleware.ts (errorMapper + securityHeaders + csrfGuard + adminAuthGuard).",
       "req": "RNF-05",
       "priority": "Alta",
-      "column": "todo"
+      "column": "done"
     },
     {
       "id": "pt-4",
@@ -62,13 +62,13 @@
       "id": "ptst-1",
       "title": "Unitários domain/ (Vitest)",
       "scenario": "Regras draft vs published, ordenação GSI1SK, fallback slug, magic bytes (JPEG/PNG/WebP/AVIF mif1/PDF/SVG), sanitização XSS, escape JSON-LD e normalização IPv6 /64.",
-      "status": "pending"
+      "status": "passed"
     },
     {
       "id": "ptst-2",
       "title": "Integração HTTP & Segurança (server.ts + middleware.ts)",
       "scenario": "X-Origin-Verify 403/503, /healthz loopback-only, csrfGuard Origin-first, precedência lockout antes de login_global, rollback compensatório R2 e redação de PII em logs.",
-      "status": "pending"
+      "status": "passed"
     },
     {
       "id": "ptst-3",
@@ -84,5 +84,5 @@
     }
   ],
   "notes": [],
-  "updatedAt": "2026-12-25T06:50:00.000Z"
+  "updatedAt": "2026-12-27T19:08:00.000Z"
 }
