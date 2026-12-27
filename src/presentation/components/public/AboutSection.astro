@@ -1,0 +1,55 @@
+---
+import type { StaticProfileContent } from '@/domain/content/profileContent';
+import type { CvRecord } from '@/domain/cv/cvTypes';
+import Icon from '@/presentation/components/shared/Icon.astro';
+import { formatFileSize } from '@/presentation/http/publicFormatters';
+
+interface Props {
+  profile: StaticProfileContent;
+  cv: CvRecord | null;
+}
+
+const { profile, cv } = Astro.props;
+---
+
+<section id="sobre" class="section-alt border-b border-border py-16 sm:py-24">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <h2 class="text-2xl font-semibold tracking-[-0.02em] text-fg sm:text-3xl">
+      Sobre e Trajetória
+    </h2>
+
+    <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div class="space-y-4 lg:col-span-7">
+        {profile.aboutParagraphs.map((paragraph) => (
+          <p class="max-w-[65ch] text-base leading-relaxed text-fg-secondary">{paragraph}</p>
+        ))}
+
+        {cv !== null && (
+          <div class="pt-2">
+            <a
+              href="/cv"
+              class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
+            >
+              <Icon name="download" size={16} />
+              <span>Baixar CV em PDF ({formatFileSize(cv.sizeBytes)})</span>
+            </a>
+          </div>
+        )}
+      </div>
+
+      <ol
+        aria-label="Linha do tempo profissional"
+        class="space-y-6 border-l border-border pl-5 lg:col-span-5"
+      >
+        {profile.timeline.map((milestone) => (
+          <li class="space-y-1">
+            <p class="font-mono text-xs font-medium text-fg-muted">{milestone.period}</p>
+            <h3 class="text-base font-semibold text-fg">{milestone.role}</h3>
+            <p class="text-xs font-medium text-fg-muted">{milestone.organization}</p>
+            <p class="text-sm leading-relaxed text-fg-secondary">{milestone.summary}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

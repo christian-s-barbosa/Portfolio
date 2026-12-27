@@ -1,0 +1,95 @@
+---
+import type { ProjectSummary } from '@/domain/project/projectTypes';
+import Icon from '@/presentation/components/shared/Icon.astro';
+import { formatAreaLabel } from '@/presentation/http/publicFormatters';
+
+interface Props {
+  project: ProjectSummary;
+  headingLevel?: 'h2' | 'h3';
+  prioritizeCover?: boolean;
+}
+
+const { project, headingLevel = 'h3', prioritizeCover = false } = Astro.props;
+const projectUrl = `/projetos/${encodeURIComponent(project.slug)}`;
+const visibleTags = project.tags.slice(0, 5);
+---
+
+<article class="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-150 hover:border-border-strong">
+  <a href={projectUrl} class="block overflow-hidden border-b border-border bg-surface-subtle">
+    {project.coverImage !== undefined ? (
+      <img
+        src={project.coverImage.url}
+        alt={project.coverImage.alt}
+        width={1280}
+        height={720}
+        loading={prioritizeCover ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={prioritizeCover ? 'high' : 'auto'}
+        class="aspect-video w-full object-cover"
+      />
+    ) : (
+      <div class="flex aspect-video w-full items-center justify-center font-mono text-xs text-fg-muted">
+        Sem imagem de capa
+      </div>
+    )}
+  </a>
+
+  <div class="flex flex-1 flex-col p-5">
+    <div class="flex flex-wrap items-center gap-1.5">
+      {project.areas.map((area) => (
+        <span class="whitespace-nowrap rounded border border-border bg-surface-subtle px-2 py-0.5 font-mono text-xs font-medium text-fg-secondary">
+          {formatAreaLabel(area)}
+        </span>
+      ))}
+      {project.projectDate !== undefined && (
+        <span class="ml-auto font-mono text-xs text-fg-muted tabular-nums">
+          {project.projectDate}
+        </span>
+      )}
+    </div>
+
+    {headingLevel === 'h2' ? (
+      <h2 class="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em] text-fg">
+        <a
+          href={projectUrl}
+          class="transition-colors duration-150 hover:text-accent-text"
+        >
+          {project.title}
+        </a>
+      </h2>
+    ) : (
+      <h3 class="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em] text-fg">
+        <a
+          href={projectUrl}
+          class="transition-colors duration-150 hover:text-accent-text"
+        >
+          {project.title}
+        </a>
+      </h3>
+    )}
+
+    <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-fg-secondary">
+      {project.summary}
+    </p>
+
+    {visibleTags.length > 0 && (
+      <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Tecnologias utilizadas">
+        {visibleTags.map((tag) => (
+          <li class="whitespace-nowrap rounded border border-border bg-surface-subtle px-2 py-0.5 font-mono text-xs text-fg-muted">
+            {tag}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="mt-auto pt-4">
+      <a
+        href={projectUrl}
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-accent-text transition-colors duration-150 hover:text-accent-text-hover"
+      >
+        <span>Ler estudo de caso</span>
+        <Icon name="arrow-right" size={15} />
+      </a>
+    </div>
+  </div>
+</article>

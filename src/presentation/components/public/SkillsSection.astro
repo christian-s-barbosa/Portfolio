@@ -1,0 +1,44 @@
+---
+import type { SkillGroup } from '@/domain/content/profileContent';
+import type { ProjectArea } from '@/domain/project/projectTypes';
+import Icon, { type IconName } from '@/presentation/components/shared/Icon.astro';
+
+interface Props {
+  skillGroups: readonly SkillGroup[];
+}
+
+const AREA_ICONS: Readonly<Record<ProjectArea, IconName>> = {
+  fullstack: 'code',
+  dados: 'chart-bar',
+  rpa: 'robot',
+};
+
+const { skillGroups } = Astro.props;
+---
+
+<section id="habilidades" class="border-b border-border py-16 sm:py-24">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <h2 class="text-2xl font-semibold tracking-[-0.02em] text-fg sm:text-3xl">
+      Habilidades e Competências
+    </h2>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {skillGroups.map((group) => (
+        <article class="flex flex-col rounded-lg border border-border bg-surface p-6">
+          <div class="flex items-center gap-2.5 text-fg">
+            <Icon name={AREA_ICONS[group.area]} size={20} class="text-accent-text" />
+            <h3 class="text-lg font-semibold tracking-[-0.01em] text-fg">{group.label}</h3>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-fg-secondary">{group.description}</p>
+          <ul class="mt-5 flex flex-wrap gap-2" aria-label={`Tecnologias de ${group.label}`}>
+            {group.items.map((tech) => (
+              <li class="whitespace-nowrap rounded border border-border bg-surface-subtle px-2 py-1 font-mono text-xs font-medium text-fg-secondary">
+                {tech}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,56 @@
+---
+import type { StaticProfileContent } from '@/domain/content/profileContent';
+import type { CvRecord } from '@/domain/cv/cvTypes';
+import Icon from '@/presentation/components/shared/Icon.astro';
+import { formatFileSize } from '@/presentation/http/publicFormatters';
+
+interface Props {
+  profile: StaticProfileContent;
+  cv: CvRecord | null;
+}
+
+const { profile, cv } = Astro.props;
+---
+
+<section class="tech-hero-surface border-b border-border py-16 sm:py-24">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="max-w-4xl">
+      <p class="font-mono text-xs font-medium tracking-wide text-fg-muted sm:text-[0.8125rem]">
+        {profile.eyebrow}
+      </p>
+      <h1 class="mt-3 text-4xl font-bold leading-[1.12] tracking-[-0.03em] text-fg sm:text-5xl">
+        {profile.headline}
+      </h1>
+      <p class="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg-secondary sm:text-xl">
+        {profile.lead}
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a
+          href="/projetos"
+          class="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover"
+        >
+          <span>Ver projetos</span>
+          <Icon name="arrow-right" size={16} />
+        </a>
+        <a
+          href="#contato"
+          class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-5 py-2.5 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
+        >
+          <span>Entrar em contato</span>
+        </a>
+        {cv !== null && (
+          <a
+            href="/cv"
+            class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
+          >
+            <Icon name="download" size={16} />
+            <span>Baixar CV</span>
+            <span class="font-mono text-xs text-fg-muted">
+              (PDF, {formatFileSize(cv.sizeBytes)})
+            </span>
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

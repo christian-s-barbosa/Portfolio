@@ -1,0 +1,179 @@
+---
+export type IconName =
+  | 'sun'
+  | 'moon'
+  | 'list'
+  | 'x'
+  | 'arrow-right'
+  | 'arrow-left'
+  | 'arrow-up-right'
+  | 'download'
+  | 'copy'
+  | 'check'
+  | 'code'
+  | 'chart-bar'
+  | 'robot'
+  | 'envelope'
+  | 'linkedin'
+  | 'github'
+  | 'folder-open'
+  | 'warning-circle'
+  | 'check-circle'
+  | 'caret-left'
+  | 'caret-right'
+  | 'magnifying-glass-plus';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 16, class: className = '' } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 256 256"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="18"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  class={`shrink-0 ${className}`.trim()}
+>
+  {name === 'sun' && (
+    <>
+      <circle cx="128" cy="128" r="48" />
+      <line x1="128" y1="36" x2="128" y2="16" />
+      <line x1="128" y1="220" x2="128" y2="240" />
+      <line x1="36" y1="128" x2="16" y2="128" />
+      <line x1="220" y1="128" x2="240" y2="128" />
+      <line x1="63" y1="63" x2="49" y2="49" />
+      <line x1="193" y1="193" x2="207" y2="207" />
+      <line x1="63" y1="193" x2="49" y2="207" />
+      <line x1="193" y1="63" x2="207" y2="49" />
+    </>
+  )}
+  {name === 'moon' && (
+    <path d="M210 150A84 84 0 0 1 106 46a84 84 0 1 0 104 104Z" />
+  )}
+  {name === 'list' && (
+    <>
+      <line x1="40" y1="64" x2="216" y2="64" />
+      <line x1="40" y1="128" x2="216" y2="128" />
+      <line x1="40" y1="192" x2="216" y2="192" />
+    </>
+  )}
+  {name === 'x' && (
+    <>
+      <line x1="56" y1="56" x2="200" y2="200" />
+      <line x1="200" y1="56" x2="56" y2="200" />
+    </>
+  )}
+  {name === 'arrow-right' && (
+    <>
+      <line x1="40" y1="128" x2="216" y2="128" />
+      <polyline points="144 56 216 128 144 200" />
+    </>
+  )}
+  {name === 'arrow-left' && (
+    <>
+      <line x1="216" y1="128" x2="40" y2="128" />
+      <polyline points="112 56 40 128 112 200" />
+    </>
+  )}
+  {name === 'arrow-up-right' && (
+    <>
+      <line x1="64" y1="192" x2="192" y2="64" />
+      <polyline points="88 64 192 64 192 168" />
+    </>
+  )}
+  {name === 'download' && (
+    <>
+      <line x1="128" y1="40" x2="128" y2="152" />
+      <polyline points="84 108 128 152 172 108" />
+      <path d="M40 152v56a8 8 0 0 0 8 8h160a8 8 0 0 0 8-8v-56" />
+    </>
+  )}
+  {name === 'copy' && (
+    <>
+      <rect x="40" y="88" width="128" height="128" rx="8" />
+      <path d="M88 88V48a8 8 0 0 1 8-8h112a8 8 0 0 1 8 8v112a8 8 0 0 1-8 8h-40" />
+    </>
+  )}
+  {name === 'check' && <polyline points="40 136 96 192 216 72" />}
+  {name === 'code' && (
+    <>
+      <polyline points="80 88 24 128 80 168" />
+      <polyline points="176 88 232 128 176 168" />
+      <line x1="152" y1="48" x2="104" y2="208" />
+    </>
+  )}
+  {name === 'chart-bar' && (
+    <>
+      <line x1="32" y1="208" x2="224" y2="208" />
+      <rect x="48" y="136" width="40" height="72" />
+      <rect x="108" y="88" width="40" height="120" />
+      <rect x="168" y="48" width="40" height="160" />
+    </>
+  )}
+  {name === 'robot' && (
+    <>
+      <rect x="40" y="72" width="176" height="136" rx="24" />
+      <line x1="128" y1="72" x2="128" y2="36" />
+      <circle cx="128" cy="28" r="8" />
+      <circle cx="96" cy="128" r="10" />
+      <circle cx="160" cy="128" r="10" />
+      <line x1="92" y1="168" x2="164" y2="168" />
+    </>
+  )}
+  {name === 'envelope' && (
+    <>
+      <rect x="32" y="56" width="192" height="144" rx="8" />
+      <polyline points="32 64 128 144 224 64" />
+    </>
+  )}
+  {name === 'linkedin' && (
+    <>
+      <rect x="32" y="32" width="192" height="192" rx="16" />
+      <line x1="88" y1="112" x2="88" y2="176" />
+      <circle cx="88" cy="80" r="6" />
+      <path d="M128 176v-64" />
+      <path d="M128 136a28 28 0 0 1 56 0v40" />
+    </>
+  )}
+  {name === 'github' && (
+    <path d="M119.8 56A52 52 0 0 0 76 32a52 52 0 0 0-3.5 44.7A49.3 49.3 0 0 0 64 104v8a48 48 0 0 0 48 48h32a48 48 0 0 0 48-48v-8a49.3 49.3 0 0 0-8.5-27.3A52 52 0 0 0 180 32a52 52 0 0 0-43.8 24Z M104 224v-32a32 32 0 0 1 48 0v32 M104 200H80a24 24 0 0 1-24-24 24 24 0 0 0-24-24" />
+  )}
+  {name === 'folder-open' && (
+    <path d="M32 208V64a8 8 0 0 1 8-8h53.3a8 8 0 0 1 4.8 1.6L128 80h72a8 8 0 0 1 8 8v24M32 208l29.8-84.8a8 8 0 0 1 7.6-5.2H224l-26.7 84.4a8 8 0 0 1-7.6 5.6H32Z" />
+  )}
+  {name === 'warning-circle' && (
+    <>
+      <circle cx="128" cy="128" r="96" />
+      <line x1="128" y1="80" x2="128" y2="136" />
+      <circle cx="128" cy="172" r="6" />
+    </>
+  )}
+  {name === 'check-circle' && (
+    <>
+      <circle cx="128" cy="128" r="96" />
+      <polyline points="88 136 116 164 172 104" />
+    </>
+  )}
+  {name === 'caret-left' && <polyline points="160 48 80 128 160 208" />}
+  {name === 'caret-right' && <polyline points="96 48 176 128 96 208" />}
+  {name === 'magnifying-glass-plus' && (
+    <>
+      <circle cx="112" cy="112" r="76" />
+      <line x1="168" y1="168" x2="224" y2="224" />
+      <line x1="84" y1="112" x2="140" y2="112" />
+      <line x1="112" y1="84" x2="112" y2="140" />
+    </>
+  )}
+</svg>

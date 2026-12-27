@@ -1,0 +1,42 @@
+---
+import Icon, { type IconName } from '@/presentation/components/shared/Icon.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  actionLabel?: string;
+  actionHref?: string;
+  icon?: IconName;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const {
+  title,
+  description,
+  actionLabel,
+  actionHref,
+  icon = 'folder-open',
+  headingLevel = 'h2',
+} = Astro.props;
+---
+
+<div class="flex flex-col items-center rounded-lg border border-dashed border-border bg-surface px-6 py-12 text-center">
+  <div class="flex h-11 w-11 items-center justify-center rounded-md border border-border bg-surface-subtle text-fg-muted">
+    <Icon name={icon} size={22} />
+  </div>
+  {headingLevel === 'h3' ? (
+    <h3 class="mt-4 text-lg font-semibold text-fg">{title}</h3>
+  ) : (
+    <h2 class="mt-4 text-lg font-semibold text-fg">{title}</h2>
+  )}
+  <p class="mt-2 max-w-md text-sm leading-relaxed text-fg-secondary">{description}</p>
+  {actionLabel && actionHref && (
+    <a
+      href={actionHref}
+      class="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover"
+    >
+      <span>{actionLabel}</span>
+      <Icon name="arrow-right" size={15} />
+    </a>
+  )}
+</div>

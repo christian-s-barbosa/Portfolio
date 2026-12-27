@@ -1,0 +1,213 @@
+---
+import { STATIC_PROFILE_CONTENT } from '@/domain/content/profileContent';
+import Icon from '@/presentation/components/shared/Icon.astro';
+
+export type HeaderVariant = 'home' | 'catalog' | 'case-study' | 'minimal';
+
+interface Props {
+  variant?: HeaderVariant;
+}
+
+const { variant = 'home' } = Astro.props;
+const isHome = variant === 'home';
+const isCatalog = variant === 'catalog';
+const isCaseStudy = variant === 'case-study';
+
+const mobileBackLink = isCaseStudy
+  ? { href: '/projetos', label: 'Projetos' }
+  : { href: '/', label: 'Início' };
+---
+
+<header class="site-header sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm">
+  <div class="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <a
+      href="/"
+      class="font-sans text-base font-semibold tracking-tight text-fg transition-colors duration-150 hover:text-accent-text"
+    >
+      {STATIC_PROFILE_CONTENT.brandName}
+    </a>
+
+    <div class="flex items-center gap-1 sm:gap-2">
+      <nav aria-label="Navegação principal" class="hidden items-center gap-1 md:flex">
+        <a
+          href={isHome ? '#sobre' : '/#sobre'}
+          class="rounded-md px-3 py-2 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
+        >
+          Sobre
+        </a>
+        <a
+          href={isHome ? '#habilidades' : '/#habilidades'}
+          class="rounded-md px-3 py-2 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
+        >
+          Habilidades
+        </a>
+        <a
+          href="/projetos"
+          aria-current={isCatalog ? 'page' : undefined}
+          class:list={[
+            'rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150',
+            isCatalog
+              ? 'bg-surface-subtle text-fg'
+              : 'text-fg-secondary hover:bg-surface-subtle hover:text-fg',
+          ]}
+        >
+          Projetos
+        </a>
+        <a
+          href={isHome ? '#contato' : '/#contato'}
+          class="rounded-md px-3 py-2 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
+        >
+          Contato
+        </a>
+      </nav>
+
+      {!isHome && (
+        <a
+          href={mobileBackLink.href}
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg md:hidden"
+        >
+          <Icon name="arrow-left" size={16} />
+          <span>{mobileBackLink.label}</span>
+        </a>
+      )}
+
+      <button
+        type="button"
+        id="theme-toggle-btn"
+        data-theme-toggle
+        aria-label="Alternar tema de cores"
+        aria-pressed="false"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-md text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
+      >
+        <span class="theme-icon-sun">
+          <Icon name="sun" size={20} />
+        </span>
+        <span class="theme-icon-moon">
+          <Icon name="moon" size={20} />
+        </span>
+      </button>
+
+      {isHome && (
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          data-mobile-menu-toggle
+          aria-label="Abrir menu de navegação"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-md text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg md:hidden"
+        >
+          <span data-menu-icon-open>
+            <Icon name="list" size={20} />
+          </span>
+          <span data-menu-icon-close class="hidden">
+            <Icon name="x" size={20} />
+          </span>
+        </button>
+      )}
+    </div>
+  </div>
+
+  {isHome && (
+    <div
+      id="mobile-nav-drawer"
+      data-mobile-nav-drawer
+      hidden
+      class="border-b border-border bg-surface md:hidden"
+    >
+      <nav aria-label="Navegação móvel" class="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3">
+        <a
+          href="#sobre"
+          data-mobile-nav-link
+          class="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
+        >
+          Sobre
+        </a>
+        <a
+          href="#habilidades"
+          data-mobile-nav-link
+          class="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
+        >
+          Habilidades
+        </a>
+        <a
+          href="/projetos"
+          data-mobile-nav-link
+          class="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
+        >
+          Projetos
+        </a>
+        <a
+          href="#contato"
+          data-mobile-nav-link
+          class="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
+        >
+          Contato
+        </a>
+      </nav>
+    </div>
+  )}
+</header>
+
+<script>
+  const THEME_KEY = 'portfolio:theme';
+
+  function syncThemeButton(btn: HTMLButtonElement): void {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    btn.setAttribute('aria-pressed', String(isDark));
+    btn.setAttribute(
+      'aria-label',
+      isDark ? 'Alternar para tema claro' : 'Alternar para tema escuro',
+    );
+  }
+
+  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  if (themeBtn) {
+    syncThemeButton(themeBtn);
+    themeBtn.addEventListener('click', () => {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = nextTheme;
+      try {
+        window.localStorage.setItem(THEME_KEY, nextTheme);
+      } catch {
+        // Ignora bloqueio de storage em modo privado restrito
+      }
+      syncThemeButton(themeBtn);
+      window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail: { theme: nextTheme } }));
+    });
+  }
+
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+  const drawer = document.querySelector<HTMLElement>('[data-mobile-nav-drawer]');
+  const openIcon = menuBtn?.querySelector<HTMLElement>('[data-menu-icon-open]');
+  const closeIcon = menuBtn?.querySelector<HTMLElement>('[data-menu-icon-close]');
+
+  function setDrawerOpen(open: boolean): void {
+    if (!menuBtn || !drawer) return;
+    drawer.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute(
+      'aria-label',
+      open ? 'Fechar menu de navegação' : 'Abrir menu de navegação',
+    );
+    openIcon?.classList.toggle('hidden', open);
+    closeIcon?.classList.toggle('hidden', !open);
+  }
+
+  if (menuBtn && drawer) {
+    menuBtn.addEventListener('click', () => {
+      setDrawerOpen(drawer.hidden);
+    });
+
+    drawer.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-link]').forEach((link) => {
+      link.addEventListener('click', () => setDrawerOpen(false));
+    });
+
+    document.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !drawer.hidden) {
+        setDrawerOpen(false);
+        menuBtn.focus();
+      }
+    });
+  }
+</script>

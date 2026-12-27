@@ -1,19 +1,84 @@
 ---
+import { STATIC_PROFILE_CONTENT } from '@/domain/content/profileContent';
 import { getContainer } from '@/infrastructure/container';
+import AreaFilter from '@/presentation/components/public/AreaFilter.astro';
+import EmptyState from '@/presentation/components/public/EmptyState.astro';
+import ProjectCard from '@/presentation/components/public/ProjectCard.astro';
+import { PUBLIC_SSR_CACHE_CONTROL } from '@/presentation/http/cacheHeaders';
+import { buildCanonicalUrl, formatAreaLabel } from '@/presentation/http/publicFormatters';
 import PublicLayout from '@/presentation/layouts/PublicLayout.astro';
 
-const { env } = getContainer();
+const { env, useCases } = getContainer();
+const areaParam = Astro.url.searchParams.get('area');
+const { projects, activeArea, totalPublished } = await useCases.listPublishedProjects.execute({
+  area: areaParam,
+});
+
+Astro.response.headers.set('Cache-Control', PUBLIC_SSR_CACHE_CONTROL);
+
+// Canônica sempre fixa em /projetos mesmo com ?area= (Fase 3 / Fase 4)
+const canonicalUrl = buildCanonicalUrl(env.PUBLIC_SITE_URL, '/projetos');
+const pageTitle =
+  activeArea === 'all'
+    ? `Projetos — ${STATIC_PROFILE_CONTENT.fullName}`
+    : `Projetos de ${formatAreaLabel(activeArea)} — ${STATIC_PROFILE_CONTENT.fullName}`;
 ---
 
 <PublicLayout
-  title="Projetos — Portfolio"
-  description="Catálogo de projetos em Full-Stack, Ciência de Dados e RPA."
-  canonicalUrl={`${env.PUBLIC_SITE_URL}/projetos`}
+  title={pageTitle}
+  description="Catálogo completo de estudos de caso publicados em Full-Stack, Ciência de Dados e RPA."
+  canonicalUrl={canonicalUrl}
+  headerVariant="catalog"
 >
-  <section class="mx-auto max-w-5xl px-4 py-16">
-    <h1 class="text-3xl font-bold tracking-tight text-fg">Projetos</h1>
-    <p class="mt-3 text-fg-secondary">
-      Catálogo público SSR sem ilhas React (implementação completa na F5.4).
-    </p>
+  <section class="tech-hero-surface py-12 sm:py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <header class="max-w-3xl">
+        <p class="font-mono text-xs font-medium text-fg-muted">
+          Catálogo completo · {totalPublished} {totalPublished === 1 ? 'estudo de caso' : 'estudos de caso'}
+        </p>
+        <h1 class="mt-2 text-3xl font-bold leading-[1.18] tracking-[-0.025em] text-fg sm:text-4xl">
+          Projetos
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-fg-secondary">
+          Estudos de caso técnicos ordenados do mais recente ao mais antigo, filtráveis por área de atuação.
+        </p>
+      </header>
+
+      <div class="mt-8">
+        <AreaFilter activeArea={activeArea} />
+      </div>
+
+      {projects.length > 0 ? (
+        <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project, index) => (
+            <ProjectCard
+              project={project}
+              headingLevel="h2"
+              prioritizeCover={index === 0}
+            />
+          ))}
+        </div>
+      ) : activeArea !== 'all' && totalPublished > 0 ? (
+        <div class="mt-8">
+          <EmptyState
+            headingLevel="h2"
+            title={`Nenhum projeto publicado em ${formatAreaLabel(activeArea)}`}
+            description="Ainda não há estudos de caso publicados para esta área específica. Volte para visualizar todas as frentes."
+            actionLabel="Ver todas as áreas"
+            actionHref="/projetos"
+          />
+        </div>
+      ) : (
+        <div class="mt-8">
+          <EmptyState
+            headingLevel="h2"
+            title="Nenhum projeto publicado ainda"
+            description="Os estudos de caso deste portfólio serão publicados em breve. Enquanto isso, fique à vontade para entrar em contato."
+            actionLabel="Entrar em contato"
+            actionHref="/#contato"
+          />
+        </div>
+      )}
+    </div>
   </section>
 </PublicLayout>

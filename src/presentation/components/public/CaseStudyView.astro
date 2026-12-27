@@ -1,0 +1,198 @@
+---
+import type { Project, RenderedCaseStudyHtml } from '@/domain/project/projectTypes';
+import GalleryLightbox from '@/presentation/components/public/GalleryLightbox.astro';
+import Icon from '@/presentation/components/shared/Icon.astro';
+import { formatAreaLabel } from '@/presentation/http/publicFormatters';
+
+interface Props {
+  project: Project;
+  renderedHtml: RenderedCaseStudyHtml;
+  isPreview?: boolean;
+}
+
+const { project, renderedHtml, isPreview = false } = Astro.props;
+const hasExternalLinks = project.demoUrl !== undefined || project.repoUrl !== undefined;
+---
+
+<article class="tech-hero-surface py-12 sm:py-16">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6">
+    {isPreview && (
+      <div
+        role="status"
+        class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning bg-warning-bg px-4 py-3 text-sm text-warning"
+      >
+        <div class="flex items-center gap-2 font-medium">
+          <Icon name="warning-circle" size={18} />
+          <span>
+            Pré-visualização administrativa ({project.status === 'draft' ? 'Rascunho' : 'Publicado'}) — esta página não é indexada.
+          </span>
+        </div>
+        <a
+          href="/admin"
+          class="inline-flex items-center gap-1 font-medium underline underline-offset-2"
+        >
+          <Icon name="arrow-left" size={14} />
+          <span>Voltar ao painel</span>
+        </a>
+      </div>
+    )}
+
+    <div class="mx-auto max-w-3xl">
+      <nav aria-label="Trilha de navegação" class="mb-4 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+        <a href="/" class="transition-colors duration-150 hover:text-accent-text">Início</a>
+        <span aria-hidden="true">/</span>
+        <a href="/projetos" class="transition-colors duration-150 hover:text-accent-text">Projetos</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-fg-secondary" aria-current="page">{project.title}</span>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-2">
+        {project.areas.map((area) => (
+          <span class="whitespace-nowrap rounded border border-border bg-surface-subtle px-2 py-0.5 font-mono text-xs font-medium text-fg-secondary">
+            {formatAreaLabel(area)}
+          </span>
+        ))}
+        {project.projectDate !== undefined && (
+          <span class="font-mono text-xs text-fg-muted tabular-nums">{project.projectDate}</span>
+        )}
+      </div>
+
+      <h1 class="mt-4 text-3xl font-bold leading-[1.18] tracking-[-0.025em] text-fg sm:text-4xl">
+        {project.title}
+      </h1>
+
+      {project.summary.length > 0 && (
+        <p class="mt-4 text-lg leading-relaxed text-fg-secondary">{project.summary}</p>
+      )}
+
+      {hasExternalLinks && (
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          {project.demoUrl !== undefined && (
+            <a
+              href={project.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover"
+            >
+              <span>Ver Demo</span>
+              <Icon name="arrow-up-right" size={16} />
+            </a>
+          )}
+          {project.repoUrl !== undefined && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
+            >
+              <Icon name="github" size={16} />
+              <span>Repositório</span>
+              <Icon name="arrow-up-right" size={14} />
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+
+    {project.coverImage !== undefined && (
+      <figure class="mt-8">
+        <div class="overflow-hidden rounded-lg border border-border bg-surface-subtle">
+          <img
+            src={project.coverImage.url}
+            alt={project.coverImage.alt}
+            width={1280}
+            height={720}
+            fetchpriority="high"
+            decoding="async"
+            class="aspect-video w-full object-cover"
+          />
+        </div>
+        {project.coverImage.alt.length > 0 && (
+          <figcaption class="mt-2.5 text-center text-xs text-fg-muted">
+            {project.coverImage.alt}
+          </figcaption>
+        )}
+      </figure>
+    )}
+
+    <div class="mx-auto mt-10 max-w-3xl space-y-10">
+      <section aria-labelledby="sec-contexto">
+        <h2 id="sec-contexto" class="text-2xl font-semibold tracking-[-0.02em] text-fg">
+          1. Contexto e Problema
+        </h2>
+        <div class="prose-tech mt-4" set:html={renderedHtml.contextProblemHtml} />
+      </section>
+
+      <section aria-labelledby="sec-solucao">
+        <h2 id="sec-solucao" class="text-2xl font-semibold tracking-[-0.02em] text-fg">
+          2. Solução Adotada
+        </h2>
+        <div class="prose-tech mt-4" set:html={renderedHtml.solutionHtml} />
+      </section>
+
+      <section aria-labelledby="sec-resultados">
+        <h2 id="sec-resultados" class="text-2xl font-semibold tracking-[-0.02em] text-fg">
+          3. Resultados e Métricas
+        </h2>
+        <div class="prose-tech mt-4" set:html={renderedHtml.resultsMetricsHtml} />
+      </section>
+
+      {project.tags.length > 0 && (
+        <section aria-labelledby="sec-stack">
+          <h2 id="sec-stack" class="text-2xl font-semibold tracking-[-0.02em] text-fg">
+            4. Competências e Stack
+          </h2>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {project.tags.map((tag) => (
+              <li class="whitespace-nowrap rounded border border-border bg-surface-subtle px-2.5 py-1 font-mono text-xs font-medium text-fg-secondary">
+                {tag}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+
+    {project.gallery.length > 0 && (
+      <section aria-labelledby="sec-galeria" class="mt-12">
+        <div class="mx-auto max-w-3xl">
+          <h2 id="sec-galeria" class="text-2xl font-semibold tracking-[-0.02em] text-fg">
+            5. Galeria
+          </h2>
+        </div>
+        <div class="mt-5">
+          <GalleryLightbox images={project.gallery} />
+        </div>
+      </section>
+    )}
+
+    {!isPreview && (
+      <div class="mx-auto mt-14 max-w-3xl rounded-lg border border-border bg-surface p-6">
+        <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <p class="text-base font-semibold text-fg">Gostou deste estudo de caso?</p>
+            <p class="mt-1 text-sm text-fg-secondary">
+              Explore outros projetos publicados ou envie uma mensagem pela página inicial.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href="/projetos"
+              class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
+            >
+              <Icon name="arrow-left" size={15} />
+              <span>Todos os projetos</span>
+            </a>
+            <a
+              href="/#contato"
+              class="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover"
+            >
+              <span>Entrar em contato</span>
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</article>

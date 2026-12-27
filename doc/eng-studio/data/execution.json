@@ -38,7 +38,7 @@
       "detail": "Implementar /, /projetos, /projetos/:slug, /404, /cv, /sitemap.xml, /robots.txt, lightbox <dialog> e POST /api/contact resiliente.",
       "req": "RF-01..09",
       "priority": "Alta",
-      "column": "todo"
+      "column": "done"
     },
     {
       "id": "pt-5",
@@ -84,5 +84,5 @@
     }
   ],
   "notes": [],
-  "updatedAt": "2026-12-27T19:08:00.000Z"
+  "updatedAt": "2026-12-27T20:33:00.000Z"
 }

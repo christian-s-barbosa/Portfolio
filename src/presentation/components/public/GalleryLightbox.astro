@@ -1,0 +1,176 @@
+---
+import type { ImageAsset } from '@/domain/project/projectTypes';
+import Icon from '@/presentation/components/shared/Icon.astro';
+
+interface Props {
+  images: readonly ImageAsset[];
+}
+
+const { images } = Astro.props;
+---
+
+{images.length > 0 && (
+  <div data-gallery-root>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {images.map((image, index) => (
+        <button
+          type="button"
+          data-gallery-trigger
+          data-gallery-index={String(index)}
+          data-gallery-src={image.url}
+          data-gallery-alt={image.alt}
+          aria-label={`Ampliar imagem ${index + 1} de ${images.length}: ${image.alt}`}
+          class="group relative overflow-hidden rounded-lg border border-border bg-surface text-left transition-colors duration-150 hover:border-border-strong"
+        >
+          <img
+            src={image.url}
+            alt={image.alt}
+            width={1280}
+            height={720}
+            loading="lazy"
+            decoding="async"
+            class="aspect-video w-full object-cover"
+          />
+          <span class="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-xs text-fg-muted">
+            <span class="truncate">{image.alt}</span>
+            <Icon name="magnifying-glass-plus" size={14} class="shrink-0 text-fg-secondary" />
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <dialog
+      data-gallery-dialog
+      aria-label="Visualização ampliada da galeria"
+      class="app-dialog"
+    >
+      <div class="p-5">
+        <div class="flex items-center justify-between gap-4 border-b border-border pb-3">
+          <p data-gallery-counter class="font-mono text-xs font-medium text-fg-muted"></p>
+          <button
+            type="button"
+            data-gallery-close
+            aria-label="Fechar visualização da galeria"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-md text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
+          >
+            <Icon name="x" size={20} />
+          </button>
+        </div>
+
+        <figure class="mt-4">
+          <div class="overflow-hidden rounded-md border border-border bg-surface-subtle">
+            <img
+              data-gallery-preview
+              src={images[0]?.url}
+              alt={images[0]?.alt ?? ''}
+              width={1280}
+              height={720}
+              loading="lazy"
+              decoding="async"
+              class="aspect-video max-h-[65dvh] w-full object-contain"
+            />
+          </div>
+          <figcaption data-gallery-caption class="mt-3 text-sm leading-relaxed text-fg-secondary"></figcaption>
+        </figure>
+
+        <div class="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+          <button
+            type="button"
+            data-gallery-prev
+            class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
+          >
+            <Icon name="caret-left" size={16} />
+            <span>Anterior</span>
+          </button>
+          <button
+            type="button"
+            data-gallery-next
+            class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
+          >
+            <span>Próxima</span>
+            <Icon name="caret-right" size={16} />
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery-root]').forEach((root) => {
+    const triggers = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-gallery-trigger]'),
+    );
+    const dialog = root.querySelector<HTMLDialogElement>('[data-gallery-dialog]');
+    const previewImg = root.querySelector<HTMLImageElement>('[data-gallery-preview]');
+    const captionEl = root.querySelector<HTMLElement>('[data-gallery-caption]');
+    const counterEl = root.querySelector<HTMLElement>('[data-gallery-counter]');
+    const closeBtn = root.querySelector<HTMLButtonElement>('[data-gallery-close]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-gallery-next]');
+
+    if (!dialog || !previewImg || !captionEl || !counterEl || triggers.length === 0) {
+      return;
+    }
+
+    const items = triggers.map((btn) => ({
+      src: btn.dataset.gallerySrc ?? '',
+      alt: btn.dataset.galleryAlt ?? '',
+    }));
+
+    let currentIndex = 0;
+    let lastTrigger: HTMLButtonElement | null = null;
+
+    function renderSlide(): void {
+      const item = items[currentIndex];
+      if (!item || !previewImg || !captionEl || !counterEl) return;
+      previewImg.setAttribute('src', item.src);
+      previewImg.setAttribute('alt', item.alt);
+      captionEl.textContent = item.alt;
+      counterEl.textContent = `Imagem ${currentIndex + 1} de ${items.length}`;
+      const multi = items.length > 1;
+      if (prevBtn) prevBtn.hidden = !multi;
+      if (nextBtn) nextBtn.hidden = !multi;
+    }
+
+    function step(delta: number): void {
+      currentIndex = (currentIndex + delta + items.length) % items.length;
+      renderSlide();
+    }
+
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        currentIndex = idx;
+        lastTrigger = btn;
+        renderSlide();
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    prevBtn?.addEventListener('click', () => step(-1));
+    nextBtn?.addEventListener('click', () => step(1));
+
+    dialog.addEventListener('click', (event: MouseEvent) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        step(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        step(1);
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      lastTrigger?.focus();
+    });
+  });
+</script>

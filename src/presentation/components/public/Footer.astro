@@ -1,0 +1,35 @@
+---
+import { STATIC_PROFILE_CONTENT } from '@/domain/content/profileContent';
+import Icon from '@/presentation/components/shared/Icon.astro';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="border-t border-border bg-bg py-8 text-sm text-fg-muted">
+  <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
+    <p>
+      © {year} {STATIC_PROFILE_CONTENT.fullName} · Portfólio técnico · WCAG 2.1 AA · Zero trackers
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <a
+        href="/projetos"
+        class="text-fg-secondary transition-colors duration-150 hover:text-accent-text"
+      >
+        Projetos
+      </a>
+      <a
+        href="/#contato"
+        class="text-fg-secondary transition-colors duration-150 hover:text-accent-text"
+      >
+        Contato
+      </a>
+      <a
+        href="/admin/login"
+        class="inline-flex items-center gap-1 text-fg-muted transition-colors duration-150 hover:text-fg"
+      >
+        <span>Admin</span>
+        <Icon name="arrow-right" size={14} />
+      </a>
+    </div>
+  </div>
+</footer>

@@ -1,5 +1,8 @@
 ---
 import '@/presentation/styles/global.css';
+import { STATIC_PROFILE_CONTENT } from '@/domain/content/profileContent';
+import Footer from '@/presentation/components/public/Footer.astro';
+import Header, { type HeaderVariant } from '@/presentation/components/public/Header.astro';
 import { serializeJsonLd } from '@/presentation/http/jsonLd';
 import { THEME_INIT_SCRIPT } from '@/presentation/http/themeScript';
 
@@ -7,11 +10,23 @@ interface Props {
   title: string;
   description: string;
   canonicalUrl?: string;
+  ogImageUrl?: string;
+  ogType?: 'website' | 'article';
   noindex?: boolean;
   jsonLd?: readonly Record<string, unknown>[];
+  headerVariant?: HeaderVariant;
 }
 
-const { title, description, canonicalUrl, noindex = false, jsonLd = [] } = Astro.props;
+const {
+  title,
+  description,
+  canonicalUrl,
+  ogImageUrl,
+  ogType = 'website',
+  noindex = false,
+  jsonLd = [],
+  headerVariant = 'home',
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -23,6 +38,20 @@ const { title, description, canonicalUrl, noindex = false, jsonLd = [] } = Astro
     <meta name="description" content={description} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:site_name" content={STATIC_PROFILE_CONTENT.brandName} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline set:html={THEME_INIT_SCRIPT} />
     {
@@ -31,10 +60,12 @@ const { title, description, canonicalUrl, noindex = false, jsonLd = [] } = Astro
       ))
     }
   </head>
-  <body>
+  <body class="flex min-h-dvh flex-col bg-bg text-fg">
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
-    <main id="conteudo-principal">
+    <Header variant={headerVariant} />
+    <main id="conteudo-principal" class="flex-1">
       <slot />
     </main>
+    <Footer />
   </body>
 </html>
