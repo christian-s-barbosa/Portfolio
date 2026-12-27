@@ -1,7 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { isCspHashExtractionMode } from '@/infrastructure/container';
+import {
+  isCspHashExtractionMode,
+  isE2eInMemoryMode,
+} from '@/infrastructure/container';
 import {
   computeCspSha256Hash,
   cspHashesManifestSchema,
@@ -10,7 +13,7 @@ import { THEME_INIT_SCRIPT } from '@/presentation/http/themeScript';
 import { extractAndValidateInlineBlocks } from '../../scripts/generate-csp-hashes';
 
 describe('generate-csp-hashes.ts e modo de extração', () => {
-  it('restringe isCspHashExtractionMode exclusivamente a NODE_ENV=test + CSP_HASH_EXTRACTION_MODE=1 e recusa production', () => {
+  it('restringe isCspHashExtractionMode e isE2eInMemoryMode exclusivamente a NODE_ENV=test e recusa production', () => {
     expect(
       isCspHashExtractionMode({ NODE_ENV: 'test', CSP_HASH_EXTRACTION_MODE: '1' }),
     ).toBe(true);
@@ -23,6 +26,10 @@ describe('generate-csp-hashes.ts e modo de extração', () => {
     expect(
       isCspHashExtractionMode({ NODE_ENV: 'test', CSP_HASH_EXTRACTION_MODE: '0' }),
     ).toBe(false);
+
+    expect(isE2eInMemoryMode({ NODE_ENV: 'test', E2E_IN_MEMORY_MODE: '1' })).toBe(true);
+    expect(isE2eInMemoryMode({ NODE_ENV: 'production', E2E_IN_MEMORY_MODE: '1' })).toBe(false);
+    expect(isE2eInMemoryMode({ NODE_ENV: 'development', E2E_IN_MEMORY_MODE: '1' })).toBe(false);
   });
 
   it('ignora script application/ld+json e extrai apenas THEME_INIT_SCRIPT em rota estática', () => {

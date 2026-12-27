@@ -25,8 +25,8 @@ describe('domain/content/markdown.ts', () => {
 
     const html = await renderSafeCaseStudyMarkdown(md);
 
-    expect(html).toContain('<pre class="shiki"><code class="language-typescript">');
-    expect(html).toContain('<pre class="shiki"><code class="language-python">');
+    expect(html).toContain('<pre class="shiki" tabindex="0"><code class="language-typescript">');
+    expect(html).toContain('<pre class="shiki" tabindex="0"><code class="language-python">');
     expect(html).toContain('class="tok-kw"');
     expect(html).toContain('class="tok-str"');
     expect(html).toContain('class="tok-num"');
@@ -37,7 +37,7 @@ describe('domain/content/markdown.ts', () => {
 
   it('faz fallback seguro para linguagens desconhecidas sem lançar erro', async () => {
     const html = await renderSafeCaseStudyMarkdown('```unknownlang\n<script>alert(1)</script>\n```');
-    expect(html).toContain('<pre class="shiki"><code>');
+    expect(html).toContain('<pre class="shiki" tabindex="0"><code>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).not.toContain('<script>');
   });
@@ -86,6 +86,15 @@ describe('domain/content/markdown.ts', () => {
     expect(html).toContain('href="https://astro.build/"');
     expect(html).toContain('rel="noopener noreferrer"');
     expect(html).toContain('target="_blank"');
+
+    // Garante normalização estrita de tabindex em <pre> (WCAG 2.1.1 sem tabindex arbitrário)
+    const preHtml = await renderSafeCaseStudyMarkdown(
+      '<pre tabindex="5">cru</pre>\n<pre class="shiki" tabindex="9"><code>ok</code></pre>',
+    );
+    expect(preHtml).toContain('<pre>cru</pre>');
+    expect(preHtml).not.toContain('tabindex="5"');
+    expect(preHtml).not.toContain('tabindex="9"');
+    expect(preHtml).toContain('<pre class="shiki" tabindex="0">');
   });
 
   it('renderCaseStudySections processa as 3 seções em paralelo', async () => {
@@ -96,7 +105,7 @@ describe('domain/content/markdown.ts', () => {
     });
 
     expect(sections.contextProblemHtml).toContain('<strong>crítico</strong>');
-    expect(sections.solutionHtml).toContain('<pre class="shiki">');
+    expect(sections.solutionHtml).toContain('<pre class="shiki" tabindex="0">');
     expect(sections.resultsMetricsHtml).toContain('<li>Latência -50%</li>');
   });
 });

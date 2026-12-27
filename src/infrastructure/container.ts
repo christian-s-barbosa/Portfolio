@@ -57,6 +57,7 @@ import { CryptoIdGenerator, SystemClock } from '@/infrastructure/security/crypto
 import { ScryptPasswordHasher } from '@/infrastructure/security/scryptPasswordHasher';
 import { TurnstileVerifier } from '@/infrastructure/security/turnstileVerifier';
 import { R2MediaStorage } from '@/infrastructure/storage/r2MediaStorage';
+import { createInMemoryE2ePorts } from '@/infrastructure/testing/inMemoryE2ePorts';
 
 export interface AppUseCases {
   readonly getHomeData: GetHomeDataUseCase;
@@ -143,6 +144,19 @@ export function isCspHashExtractionMode(
     return false;
   }
   return source.NODE_ENV === 'test' && source.CSP_HASH_EXTRACTION_MODE === '1';
+}
+
+/**
+ * Modo in-memory exclusivo para testes E2E Playwright (NODE_ENV=test + E2E_IN_MEMORY_MODE=1).
+ * Estritamente recusado em `production` e `development`; mantém CSP real ativa.
+ */
+export function isE2eInMemoryMode(
+  source: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  if (source.NODE_ENV === 'production') {
+    return false;
+  }
+  return source.NODE_ENV === 'test' && source.E2E_IN_MEMORY_MODE === '1';
 }
 
 function createStubPorts(): {
@@ -246,11 +260,14 @@ export function getContainer(): AppContainer {
   const idGenerator = new CryptoIdGenerator();
   const passwordHasher = new ScryptPasswordHasher();
   const stubMode = isCspHashExtractionMode(process.env);
+  const e2eMode = !stubMode && isE2eInMemoryMode(process.env);
 
   let ports: ReturnType<typeof createStubPorts>;
 
   if (stubMode) {
     ports = createStubPorts();
+  } else if (e2eMode) {
+    ports = createInMemoryE2ePorts(process.env);
   } else {
     const secretsProvider = getSharedSecretsProvider({
       region: env.AWS_REGION,

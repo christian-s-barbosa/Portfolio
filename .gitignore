@@ -11,6 +11,8 @@ build/
 .vercel/
 .netlify/
 coverage/
+playwright-report/
+test-results/
 
 # Python (se usado em scripts/tooling)
 __pycache__/

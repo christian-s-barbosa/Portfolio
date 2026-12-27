@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState, type JSX, type SyntheticEvent } from 'react';
-import { contactInputSchema } from '@/domain/contact/contactSchemas';
 
 export interface ContactFormIslandProps {
   readonly turnstileSiteKey: string;
@@ -115,6 +114,49 @@ function mapFirstFieldErrors(
     }
   }
   return result;
+}
+
+const BASIC_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Pré-validação client-side em TypeScript puro (espelha `contactInputSchema` do servidor
+ * sem empacotar Zod v4 JIT no navegador, preservando 0 violações de CSP).
+ */
+function validateContactFormClient(input: {
+  readonly name: string;
+  readonly email: string;
+  readonly message: string;
+  readonly turnstileToken: string;
+}): FieldErrors {
+  const errors: FieldErrors = {};
+  const trimmedName = input.name.trim();
+  const trimmedEmail = input.email.trim();
+  const trimmedMessage = input.message.trim();
+  const trimmedToken = input.turnstileToken.trim();
+
+  if (trimmedName.length < 2) {
+    errors.name = 'Informe seu nome (mínimo de 2 caracteres).';
+  } else if (trimmedName.length > 120) {
+    errors.name = 'Nome deve ter no máximo 120 caracteres.';
+  } else if (/[\r\n]/.test(trimmedName)) {
+    errors.name = 'Nome não pode conter quebras de linha.';
+  }
+
+  if (trimmedEmail.length === 0 || trimmedEmail.length > 254 || !BASIC_EMAIL_REGEX.test(trimmedEmail)) {
+    errors.email = 'Informe um endereço de e-mail válido.';
+  }
+
+  if (trimmedMessage.length < 10) {
+    errors.message = 'Escreva uma mensagem com pelo menos 10 caracteres.';
+  } else if (trimmedMessage.length > 4000) {
+    errors.message = 'Mensagem deve ter no máximo 4.000 caracteres.';
+  }
+
+  if (trimmedToken.length === 0) {
+    errors.turnstileToken = 'Confirme a verificação anti-spam antes de enviar.';
+  }
+
+  return errors;
 }
 
 export function ContactFormIsland({ turnstileSiteKey }: ContactFormIslandProps): JSX.Element {
@@ -252,18 +294,8 @@ export function ContactFormIsland({ turnstileSiteKey }: ContactFormIslandProps):
       website,
     };
 
-    const parsed = contactInputSchema.safeParse(payload);
-    if (!parsed.success) {
-      const nextErrors: FieldErrors = {};
-      for (const issue of parsed.error.issues) {
-        const key = issue.path[0];
-        if (
-          (key === 'name' || key === 'email' || key === 'message' || key === 'turnstileToken') &&
-          nextErrors[key] === undefined
-        ) {
-          nextErrors[key] = issue.message;
-        }
-      }
+    const nextErrors = validateContactFormClient(payload);
+    if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
       setFormError('Verifique os campos destacados abaixo antes de enviar.');
       return;

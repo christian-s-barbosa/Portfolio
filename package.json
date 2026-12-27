@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
     "security:scan": "tsx scripts/security-scan.ts"
   },
   "dependencies": {
@@ -45,7 +46,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.2",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.19.11",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",

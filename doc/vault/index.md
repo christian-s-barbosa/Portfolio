@@ -22,6 +22,7 @@ atualizado: 2026-12-27
 - [[engenharia-software/04-insumo-design|04-insumo-design]]
 - [[engenharia-software/04-design-modulos|04-design-modulos]]
 - [[engenharia-software/05-desenvolvimento|05-desenvolvimento]]
+- [[engenharia-software/06-testes-qualidade|06-testes-qualidade]]
 
 ## specs
 - [[specs/f5-1-fundacao-ssr|f5-1-fundacao-ssr]]

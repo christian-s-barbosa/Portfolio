@@ -143,7 +143,7 @@ function normalizeLanguage(rawLang: string | undefined): string | null {
 async function highlightCodeToClasses(code: string, rawLang?: string): Promise<string> {
   const normalizedLang = normalizeLanguage(rawLang);
   if (normalizedLang === null) {
-    return `<pre class="shiki"><code>${escapeHtml(code)}</code></pre>`;
+    return `<pre class="shiki" tabindex="0"><code>${escapeHtml(code)}</code></pre>`;
   }
 
   const highlighter = await getHighlighter();
@@ -168,7 +168,7 @@ async function highlightCodeToClasses(code: string, rawLang?: string): Promise<s
       .join(''),
   );
 
-  return `<pre class="shiki"><code class="language-${normalizedLang}">${renderedLines.join('\n')}</code></pre>`;
+  return `<pre class="shiki" tabindex="0"><code class="language-${normalizedLang}">${renderedLines.join('\n')}</code></pre>`;
 }
 
 const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
@@ -198,7 +198,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   ],
   allowedAttributes: {
     a: ['href', 'title', 'target', 'rel'],
-    pre: ['class'],
+    pre: ['class', 'tabindex'],
     code: ['class'],
     span: ['class'],
   },
@@ -217,6 +217,13 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
     h2: 'h3',
     h5: 'h4',
     h6: 'h4',
+    pre: (_tagName, attribs) => {
+      const isShiki = (attribs.class ?? '').split(/\s+/).includes('shiki');
+      return {
+        tagName: 'pre',
+        attribs: isShiki ? { class: 'shiki', tabindex: '0' } : {},
+      };
+    },
     a: (_tagName, attribs) => {
       // Remove controles ASCII C0/DEL (incl. \t, \r, \n, \x00-\x1f) para impedir bypass WHATWG URL
       // eslint-disable-next-line no-control-regex

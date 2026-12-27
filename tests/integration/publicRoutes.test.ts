@@ -112,7 +112,7 @@ describe('Rotas públicas SSR e endpoints (integração sobre dist/server/entry.
     expect(html).toContain('"@type":"CreativeWork"');
     expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain('property="og:image"');
-    expect(html).toContain('<pre class="shiki">');
+    expect(html).toContain('<pre class="shiki" tabindex="0">');
     expect(html).not.toContain('<astro-island');
     expect(html).not.toMatch(/\sstyle\s*=/i);
 

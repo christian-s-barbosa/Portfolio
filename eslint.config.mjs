@@ -10,6 +10,8 @@ export default [
       '.astro/**',
       'node_modules/**',
       'coverage/**',
+      'playwright-report/**',
+      'test-results/**',
       'doc/**',
       '.opencode/**',
     ],

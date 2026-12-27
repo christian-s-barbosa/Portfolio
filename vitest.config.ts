@@ -10,6 +10,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    exclude: ['tests/e2e/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
@@ -17,6 +18,7 @@ export default defineConfig({
       exclude: [
         'src/env.d.ts',
         'src/application/ports/**',
+        'src/infrastructure/testing/**',
         'src/pages/**',
         'src/presentation/components/**',
       ],

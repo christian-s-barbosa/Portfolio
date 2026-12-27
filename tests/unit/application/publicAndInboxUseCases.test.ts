@@ -104,7 +104,7 @@ describe('Casos de uso public/*, admin-inbox/*, admin-media/CV, GetAdminMe e Lis
     const detail = await new GetPublishedProjectBySlugUseCase(projectRepo).execute({
       slug: 'sistema-rpa',
     });
-    expect(detail.renderedHtml.solutionHtml).toContain('<pre class="shiki">');
+    expect(detail.renderedHtml.solutionHtml).toContain('<pre class="shiki" tabindex="0">');
 
     // Rascunho retorna 404 na rota pública (RB-02)
     await expect(
