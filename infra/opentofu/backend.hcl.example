@@ -1,0 +1,10 @@
+# Copie para `backend.hcl` (ignorado pelo Git) e preencha com as credenciais S3 API do Cloudflare R2
+# usadas exclusivamente para o bucket privado `portfolio-iac-state`.
+# Inicialize com: tofu init -backend-config=backend.hcl
+
+endpoints = {
+  s3 = "https://<SEU_CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com"
+}
+
+access_key = "<R2_IAC_STATE_ACCESS_KEY_ID>"
+secret_key = "<R2_IAC_STATE_SECRET_ACCESS_KEY>"

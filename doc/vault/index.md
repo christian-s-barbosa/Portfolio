@@ -23,6 +23,7 @@ atualizado: 2026-12-27
 - [[engenharia-software/04-design-modulos|04-design-modulos]]
 - [[engenharia-software/05-desenvolvimento|05-desenvolvimento]]
 - [[engenharia-software/06-testes-qualidade|06-testes-qualidade]]
+- [[engenharia-software/07-deploy|07-deploy]]
 
 ## specs
 - [[specs/f5-1-fundacao-ssr|f5-1-fundacao-ssr]]

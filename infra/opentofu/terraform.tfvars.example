@@ -1,0 +1,14 @@
+# Copie este arquivo para `terraform.tfvars` (ignorado pelo Git) e preencha seus valores reais.
+# Passe segredos sensíveis por variável de ambiente:
+#   $env:TF_VAR_cloudflare_api_token="..."
+#   $env:TF_VAR_origin_verify_header_value="..."
+
+project_name          = "portfolio"
+aws_region            = "us-east-1"
+domain_name           = "seu-dominio.dev"
+github_repository     = "christian-s-barbosa/Portfolio"
+alert_email           = "seu-email@exemplo.com"
+resend_from_email     = "Portfolio <noreply@seu-dominio.dev>"
+turnstile_site_key    = "0x4AAAAAAA_substitua_pela_sua_site_key"
+cloudflare_account_id = "substitua_pelo_seu_cloudflare_account_id"
+cloudflare_zone_id    = "substitua_pelo_seu_cloudflare_zone_id"

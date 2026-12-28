@@ -12,6 +12,8 @@ export default [
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
+      '.lambda-stage/**',
+      'infra/**',
       'doc/**',
       '.opencode/**',
     ],

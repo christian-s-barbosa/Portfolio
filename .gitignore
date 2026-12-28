@@ -1,6 +1,7 @@
 # Dependências e build (Web / Node)
 node_modules/
 dist/
+.lambda-stage/
 build/
 .astro/
 .next/
@@ -28,12 +29,22 @@ venv/
 .env
 .env.*
 !.env.example
+infra/opentofu/.terraform/
+infra/opentofu/*.tfvars
+infra/opentofu/*.tfstate
+infra/opentofu/*.tfstate.*
+infra/opentofu/backend.hcl
+!infra/opentofu/terraform.tfvars.example
 
 # Dados locais privados (ancorado na raiz para não ignorar .opencode/skills/ui-ux-pro-max/data/)
 /data/
 
 # Obsidian: estado de UI da máquina (não versionar)
 **/.obsidian/workspace.json
+
+# EngStudio: estado temporário local de CLI
+doc/eng-studio/data/.cli-state.json
+doc/eng-studio/data/.inbox-signal.json
 
 # OS / Editor
 .DS_Store

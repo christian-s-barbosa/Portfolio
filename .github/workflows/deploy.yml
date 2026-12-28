@@ -1,0 +1,84 @@
+name: Deploy Production (AWS Lambda)
+
+# Acionamento EXCLUSIVAMENTE manual (workflow_dispatch) — nunca publica sem sua ação explícita.
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, Package (<50 MB), Deploy Lambda & Smoke Test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro SSR, server bundle & CSP hashes
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: npm run build
+
+      - name: Run quality & security gates before deploy
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run test
+          npm run security:scan
+          npm audit --audit-level=high
+
+      - name: Package AWS Lambda ZIP (< 50 MB direct upload)
+        run: npm run build:lambda
+
+      - name: Configure AWS credentials via OIDC (zero static keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - name: Update AWS Lambda function code (direct ZIP)
+        run: |
+          aws lambda update-function-code \
+            --function-name "${{ vars.LAMBDA_FUNCTION_NAME }}" \
+            --zip-file "fileb://dist/lambda-package.zip"
+          aws lambda wait function-updated \
+            --function-name "${{ vars.LAMBDA_FUNCTION_NAME }}"
+
+      - name: Invalidate CloudFront edge cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/" "/projetos*" "/sitemap.xml" "/robots.txt"
+
+      - name: Post-deploy HTTPS smoke test
+        env:
+          SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+        run: |
+          set -euo pipefail
+          for path in "/" "/projetos" "/sitemap.xml" "/robots.txt" "/admin/login"; do
+            status=$(curl -sS -o /dev/null -w "%{http_code}" "${SITE_URL}${path}")
+            echo "GET ${SITE_URL}${path} -> HTTP ${status}"
+            if [ "${status}" != "200" ]; then
+              echo "Smoke test falhou em ${path} (HTTP ${status})"
+              exit 1
+            fi
+          done
