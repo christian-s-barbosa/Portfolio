@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import { getContainer } from '@/infrastructure/container';
-import { buildPublicSsrHeaders } from '@/presentation/http/cacheHeaders';
 import { buildSitemapXml } from '@/presentation/http/publicFormatters';
 
 export const GET: APIRoute = async () => {
@@ -10,6 +9,8 @@ export const GET: APIRoute = async () => {
 
   return new Response(xml, {
     status: 200,
-    headers: buildPublicSsrHeaders('application/xml; charset=utf-8'),
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+    },
   });
 };

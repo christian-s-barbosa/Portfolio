@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   quality-and-security:
-    name: Build, Lint, Tests & Security
+    name: Build, Lint, Tests, A11y & Security
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +33,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Astro SSR, server bundle & CSP hashes
+      - name: Build Astro static site
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
         run: npm run build
@@ -46,16 +46,16 @@ jobs:
       - name: Lint & layer boundaries (ESLint)
         run: npm run lint
 
-      - name: Unit & integration tests with coverage
+      - name: Unit tests with coverage
         run: npm run test:coverage
 
       - name: Install Playwright Chromium for E2E & A11y gate
         run: npx playwright install --with-deps chromium
 
-      - name: E2E, WCAG 2.1 AA (axe-core), CSP & SEO browser audit
+      - name: E2E, WCAG 2.1 AA (axe-core) & SEO audit
         run: npm run test:e2e
 
-      - name: Security & SAST static scan (secrets + unsafe patterns)
+      - name: Security & SAST static scan
         run: npm run security:scan
 
       - name: Dependency vulnerability audit (high/critical)

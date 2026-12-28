@@ -27,7 +27,8 @@ const { profile, cv } = Astro.props;
         {cv !== null && (
           <div class="pt-2">
             <a
-              href="/cv"
+              href={cv.url}
+              download={cv.fileName}
               class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
             >
               <Icon name="download" size={16} />

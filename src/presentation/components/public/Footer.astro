@@ -1,6 +1,6 @@
 ---
 import { STATIC_PROFILE_CONTENT } from '@/domain/content/profileContent';
-import Icon from '@/presentation/components/shared/Icon.astro';
+import { withBase } from '@/presentation/http/urlHelper';
 
 const year = new Date().getUTCFullYear();
 ---
@@ -12,23 +12,24 @@ const year = new Date().getUTCFullYear();
     </p>
     <div class="flex flex-wrap items-center gap-4">
       <a
-        href="/projetos"
+        href={withBase('/projetos')}
         class="text-fg-secondary transition-colors duration-150 hover:text-accent-text"
       >
         Projetos
       </a>
       <a
-        href="/#contato"
+        href={withBase('/#contato')}
         class="text-fg-secondary transition-colors duration-150 hover:text-accent-text"
       >
         Contato
       </a>
       <a
-        href="/admin/login"
-        class="inline-flex items-center gap-1 text-fg-muted transition-colors duration-150 hover:text-fg"
+        href={STATIC_PROFILE_CONTENT.channels.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-fg-secondary transition-colors duration-150 hover:text-accent-text"
       >
-        <span>Admin</span>
-        <Icon name="arrow-right" size={14} />
+        GitHub
       </a>
     </div>
   </div>

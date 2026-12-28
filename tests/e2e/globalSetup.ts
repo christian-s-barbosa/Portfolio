@@ -1,68 +1,89 @@
-import { spawn } from 'node:child_process';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
+import type { FullConfig } from '@playwright/test';
 
 const E2E_PORT = 4399;
-const E2E_BASE_URL = `http://127.0.0.1:${E2E_PORT}`;
+const BASE_PREFIX = '/Portfolio';
 
-async function waitForHealthz(timeoutMs: number): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(`${E2E_BASE_URL}/healthz`);
-      if (res.status === 200) {
-        return;
-      }
-    } catch {
-      // Servidor ainda iniciando
-    }
-    await new Promise((resolve) => setTimeout(resolve, 150));
+const MIME_BY_EXT: Readonly<Record<string, string>> = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.json': 'application/json; charset=utf-8',
+};
+
+function resolveStaticFile(distDir: string, rawPath: string): { filePath: string; status: number } {
+  const withoutQuery = rawPath.split('?')[0] ?? '/';
+  let relative = withoutQuery;
+
+  if (relative === BASE_PREFIX || relative.startsWith(`${BASE_PREFIX}/`)) {
+    relative = relative.slice(BASE_PREFIX.length) || '/';
+  } else {
+    return { filePath: path.join(distDir, '404.html'), status: 404 };
   }
-  throw new Error(`Servidor E2E não respondeu /healthz em ${timeoutMs}ms.`);
+
+  const decoded = decodeURIComponent(relative).replace(/^\/+/, '');
+  const candidates =
+    decoded.length === 0
+      ? [path.join(distDir, 'index.html')]
+      : [
+          path.join(distDir, decoded),
+          path.join(distDir, decoded, 'index.html'),
+          path.join(distDir, `${decoded}.html`),
+        ];
+
+  for (const candidate of candidates) {
+    const resolved = path.resolve(candidate);
+    if (!resolved.startsWith(path.resolve(distDir))) {
+      continue;
+    }
+    if (existsSync(resolved) && statSync(resolved).isFile()) {
+      return { filePath: resolved, status: 200 };
+    }
+  }
+
+  return { filePath: path.join(distDir, '404.html'), status: 404 };
 }
 
-export default async function globalSetup(): Promise<() => Promise<void>> {
-  const serverScript = path.resolve(process.cwd(), 'dist', 'server', 'server.mjs');
-  const child = spawn(process.execPath, [serverScript], {
-    stdio: 'pipe',
-    env: {
-      ...process.env,
-      NODE_ENV: 'test',
-      E2E_IN_MEMORY_MODE: '1',
-      HOST: '127.0.0.1',
-      PORT: String(E2E_PORT),
-      PUBLIC_SITE_URL: E2E_BASE_URL,
-      MEDIA_PUBLIC_URL: E2E_BASE_URL,
-      R2_ACCOUNT_ID: '00000000000000000000000000000000',
-      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
-      E2E_ADMIN_EMAIL: 'owner@e2e.test',
-      E2E_ADMIN_PASSWORD: 'E2eTestPassword#2026!',
-    },
-  });
+export default async function globalSetup(_config: FullConfig): Promise<() => Promise<void>> {
+  const distDir = path.resolve(process.cwd(), 'dist');
+  const indexPath = path.join(distDir, 'index.html');
 
-  let stderrBuf = '';
-  child.stderr?.on('data', (chunk: Buffer) => {
-    stderrBuf += chunk.toString('utf8');
-  });
-
-  try {
-    await waitForHealthz(20_000);
-  } catch (error) {
-    child.kill();
+  if (!existsSync(indexPath)) {
     throw new Error(
-      `${error instanceof Error ? error.message : String(error)}\nstderr: ${stderrBuf}`,
+      `[e2e globalSetup] dist/index.html não encontrado em ${indexPath}. Execute "npm run build" antes de "npm run test:e2e".`,
     );
   }
 
+  const server = http.createServer((req, res) => {
+    const { filePath, status } = resolveStaticFile(distDir, req.url ?? '/');
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_BY_EXT[ext] ?? 'application/octet-stream';
+
+    res.writeHead(status, { 'Content-Type': contentType });
+    createReadStream(filePath).pipe(res);
+  });
+
+  await new Promise<void>((resolve) => {
+    server.listen(E2E_PORT, '127.0.0.1', () => resolve());
+  });
+
   return async () => {
-    if (child.exitCode === null && !child.killed) {
-      child.kill();
-      await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, 1500);
-        child.once('exit', () => {
-          clearTimeout(timer);
-          resolve();
-        });
-      });
-    }
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+    });
   };
 }

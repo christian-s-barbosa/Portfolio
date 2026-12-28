@@ -1,6 +1,7 @@
 ---
 import { STATIC_PROFILE_CONTENT } from '@/domain/content/profileContent';
 import Icon from '@/presentation/components/shared/Icon.astro';
+import { withBase } from '@/presentation/http/urlHelper';
 
 export type HeaderVariant = 'home' | 'catalog' | 'case-study' | 'minimal';
 
@@ -14,14 +15,14 @@ const isCatalog = variant === 'catalog';
 const isCaseStudy = variant === 'case-study';
 
 const mobileBackLink = isCaseStudy
-  ? { href: '/projetos', label: 'Projetos' }
-  : { href: '/', label: 'Início' };
+  ? { href: withBase('/projetos'), label: 'Projetos' }
+  : { href: withBase('/'), label: 'Início' };
 ---
 
 <header class="site-header sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm">
   <div class="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
     <a
-      href="/"
+      href={withBase('/')}
       class="font-sans text-base font-semibold tracking-tight text-fg transition-colors duration-150 hover:text-accent-text"
     >
       {STATIC_PROFILE_CONTENT.brandName}
@@ -30,19 +31,19 @@ const mobileBackLink = isCaseStudy
     <div class="flex items-center gap-1 sm:gap-2">
       <nav aria-label="Navegação principal" class="hidden items-center gap-1 md:flex">
         <a
-          href={isHome ? '#sobre' : '/#sobre'}
+          href={isHome ? '#sobre' : withBase('/#sobre')}
           class="rounded-md px-3 py-2 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
         >
           Sobre
         </a>
         <a
-          href={isHome ? '#habilidades' : '/#habilidades'}
+          href={isHome ? '#habilidades' : withBase('/#habilidades')}
           class="rounded-md px-3 py-2 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
         >
           Habilidades
         </a>
         <a
-          href="/projetos"
+          href={withBase('/projetos')}
           aria-current={isCatalog ? 'page' : undefined}
           class:list={[
             'rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150',
@@ -54,7 +55,7 @@ const mobileBackLink = isCaseStudy
           Projetos
         </a>
         <a
-          href={isHome ? '#contato' : '/#contato'}
+          href={isHome ? '#contato' : withBase('/#contato')}
           class="rounded-md px-3 py-2 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
         >
           Contato
@@ -131,7 +132,7 @@ const mobileBackLink = isCaseStudy
           Habilidades
         </a>
         <a
-          href="/projetos"
+          href={withBase('/projetos')}
           data-mobile-nav-link
           class="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-fg"
         >

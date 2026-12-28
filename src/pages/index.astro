@@ -8,17 +8,15 @@ import Hero from '@/presentation/components/public/Hero.astro';
 import ProjectCard from '@/presentation/components/public/ProjectCard.astro';
 import SkillsSection from '@/presentation/components/public/SkillsSection.astro';
 import Icon from '@/presentation/components/shared/Icon.astro';
-import { PUBLIC_SSR_CACHE_CONTROL } from '@/presentation/http/cacheHeaders';
 import { buildCanonicalUrl } from '@/presentation/http/publicFormatters';
+import { withBase } from '@/presentation/http/urlHelper';
 import PublicLayout from '@/presentation/layouts/PublicLayout.astro';
 
-const { env, useCases } = getContainer();
+const { siteConfig, useCases } = getContainer();
 const { profile, featuredProjects, totalPublished, cv } = await useCases.getHomeData.execute();
 
-Astro.response.headers.set('Cache-Control', PUBLIC_SSR_CACHE_CONTROL);
-
-const canonicalUrl = buildCanonicalUrl(env.PUBLIC_SITE_URL, '/');
-const personJsonLd = buildPersonJsonLd(env.PUBLIC_SITE_URL, profile);
+const canonicalUrl = buildCanonicalUrl(siteConfig.publicSiteUrl, '/');
+const personJsonLd = buildPersonJsonLd(siteConfig.publicSiteUrl, profile);
 ---
 
 <PublicLayout
@@ -50,7 +48,7 @@ const personJsonLd = buildPersonJsonLd(env.PUBLIC_SITE_URL, profile);
 
         {totalPublished > 0 && (
           <a
-            href="/projetos"
+            href={withBase('/projetos')}
             class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
           >
             <span>Ver todos os projetos</span>
@@ -83,5 +81,5 @@ const personJsonLd = buildPersonJsonLd(env.PUBLIC_SITE_URL, profile);
     </div>
   </section>
 
-  <ContactSection channels={profile.channels} turnstileSiteKey={env.TURNSTILE_SITE_KEY} />
+  <ContactSection channels={profile.channels} />
 </PublicLayout>

@@ -1,86 +1,85 @@
 ---
 import type { DirectContactChannels } from '@/domain/content/profileContent';
-import { ContactFormIsland } from '@/presentation/components/islands/ContactFormIsland';
 import Icon from '@/presentation/components/shared/Icon.astro';
 
 interface Props {
   channels: DirectContactChannels;
-  turnstileSiteKey: string;
 }
 
-const { channels, turnstileSiteKey } = Astro.props;
+const { channels } = Astro.props;
 ---
 
 <section id="contato" class="py-16 sm:py-24">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <h2 class="text-2xl font-semibold tracking-[-0.02em] text-fg sm:text-3xl">Contato</h2>
-
-    <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
-      <div class="space-y-6 lg:col-span-5">
-        <p class="max-w-[50ch] text-base leading-relaxed text-fg-secondary">
-          Aberto a conversas sobre engenharia Full-Stack, Ciência de Dados e automação RPA. Escolha um canal direto ou envie sua mensagem pelo formulário ao lado.
-        </p>
-
-        <ul class="space-y-3">
-          <li>
-            <a
-              href={channels.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex min-h-11 items-center justify-between rounded-md border border-border bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors duration-150 hover:border-border-strong"
-            >
-              <span class="flex items-center gap-2.5">
-                <Icon name="linkedin" size={18} class="text-accent-text" />
-                <span>LinkedIn</span>
-              </span>
-              <Icon name="arrow-up-right" size={16} class="text-fg-muted" />
-            </a>
-          </li>
-          <li>
-            <a
-              href={channels.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex min-h-11 items-center justify-between rounded-md border border-border bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors duration-150 hover:border-border-strong"
-            >
-              <span class="flex items-center gap-2.5">
-                <Icon name="github" size={18} class="text-accent-text" />
-                <span>GitHub</span>
-              </span>
-              <Icon name="arrow-up-right" size={16} class="text-fg-muted" />
-            </a>
-          </li>
-          <li class="rounded-md border border-border bg-surface px-4 py-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <a
-                href={`mailto:${channels.email}`}
-                class="flex min-h-11 items-center gap-2.5 text-sm font-medium text-fg transition-colors duration-150 hover:text-accent-text"
-              >
-                <Icon name="envelope" size={18} class="text-accent-text" />
-                <span class="break-all font-mono text-xs sm:text-sm">{channels.email}</span>
-              </a>
-              <button
-                type="button"
-                data-copy-email={channels.email}
-                class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
-              >
-                <Icon name="copy" size={14} />
-                <span>Copiar e-mail</span>
-              </button>
-            </div>
-            <p
-              data-copy-email-status
-              aria-live="polite"
-              class="mt-2 min-h-4 text-xs text-success"
-            ></p>
-          </li>
-        </ul>
-      </div>
-
-      <div class="lg:col-span-7">
-        <ContactFormIsland client:visible turnstileSiteKey={turnstileSiteKey} />
-      </div>
+    <div class="max-w-3xl">
+      <h2 class="text-2xl font-semibold tracking-[-0.02em] text-fg sm:text-3xl">Contato</h2>
+      <p class="mt-3 max-w-[58ch] text-base leading-relaxed text-fg-secondary">
+        Aberto a conversas sobre engenharia Full-Stack, Ciência de Dados e automação RPA. Escolha o canal direto de sua preferência abaixo.
+      </p>
     </div>
+
+    <ul class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <li>
+        <a
+          href={channels.linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex h-full min-h-11 items-center justify-between rounded-lg border border-border bg-surface px-5 py-4 text-sm font-medium text-fg transition-colors duration-150 hover:border-border-strong"
+        >
+          <span class="flex items-center gap-3">
+            <Icon name="linkedin" size={20} class="text-accent-text" />
+            <span>
+              <span class="block font-semibold text-fg">LinkedIn</span>
+              <span class="block text-xs font-normal text-fg-muted">Perfil profissional</span>
+            </span>
+          </span>
+          <Icon name="arrow-up-right" size={16} class="text-fg-muted" />
+        </a>
+      </li>
+
+      <li>
+        <a
+          href={channels.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex h-full min-h-11 items-center justify-between rounded-lg border border-border bg-surface px-5 py-4 text-sm font-medium text-fg transition-colors duration-150 hover:border-border-strong"
+        >
+          <span class="flex items-center gap-3">
+            <Icon name="github" size={20} class="text-accent-text" />
+            <span>
+              <span class="block font-semibold text-fg">GitHub</span>
+              <span class="block text-xs font-normal text-fg-muted">Código e repositórios</span>
+            </span>
+          </span>
+          <Icon name="arrow-up-right" size={16} class="text-fg-muted" />
+        </a>
+      </li>
+
+      <li class="rounded-lg border border-border bg-surface px-5 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <a
+            href={`mailto:${channels.email}`}
+            class="flex min-h-11 items-center gap-2.5 text-sm font-medium text-fg transition-colors duration-150 hover:text-accent-text"
+          >
+            <Icon name="envelope" size={20} class="shrink-0 text-accent-text" />
+            <span class="break-all font-mono text-xs">{channels.email}</span>
+          </a>
+          <button
+            type="button"
+            data-copy-email={channels.email}
+            class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
+          >
+            <Icon name="copy" size={14} />
+            <span>Copiar e-mail</span>
+          </button>
+        </div>
+        <p
+          data-copy-email-status
+          aria-live="polite"
+          class="mt-2 min-h-4 text-xs text-success"
+        ></p>
+      </li>
+    </ul>
   </div>
 </section>
 

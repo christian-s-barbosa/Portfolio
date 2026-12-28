@@ -1,9 +1,8 @@
 ---
 import { STATIC_PROFILE_CONTENT } from '@/domain/content/profileContent';
 import Icon from '@/presentation/components/shared/Icon.astro';
+import { withBase } from '@/presentation/http/urlHelper';
 import PublicLayout from '@/presentation/layouts/PublicLayout.astro';
-
-Astro.response.status = 404;
 ---
 
 <PublicLayout
@@ -23,14 +22,14 @@ Astro.response.status = 404;
       </p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a
-          href="/"
+          href={withBase('/')}
           class="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover"
         >
           <Icon name="arrow-left" size={16} />
           <span>Voltar ao início</span>
         </a>
         <a
-          href="/projetos"
+          href={withBase('/projetos')}
           class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-5 py-2.5 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
         >
           <span>Ver projetos</span>

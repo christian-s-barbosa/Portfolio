@@ -4,24 +4,15 @@ import { getContainer } from '@/infrastructure/container';
 import AreaFilter from '@/presentation/components/public/AreaFilter.astro';
 import EmptyState from '@/presentation/components/public/EmptyState.astro';
 import ProjectCard from '@/presentation/components/public/ProjectCard.astro';
-import { PUBLIC_SSR_CACHE_CONTROL } from '@/presentation/http/cacheHeaders';
-import { buildCanonicalUrl, formatAreaLabel } from '@/presentation/http/publicFormatters';
+import { buildCanonicalUrl } from '@/presentation/http/publicFormatters';
+import { withBase } from '@/presentation/http/urlHelper';
 import PublicLayout from '@/presentation/layouts/PublicLayout.astro';
 
-const { env, useCases } = getContainer();
-const areaParam = Astro.url.searchParams.get('area');
-const { projects, activeArea, totalPublished } = await useCases.listPublishedProjects.execute({
-  area: areaParam,
-});
+const { siteConfig, useCases } = getContainer();
+const { projects, totalPublished } = await useCases.listPublishedProjects.execute({});
 
-Astro.response.headers.set('Cache-Control', PUBLIC_SSR_CACHE_CONTROL);
-
-// Canônica sempre fixa em /projetos mesmo com ?area= (Fase 3 / Fase 4)
-const canonicalUrl = buildCanonicalUrl(env.PUBLIC_SITE_URL, '/projetos');
-const pageTitle =
-  activeArea === 'all'
-    ? `Projetos — ${STATIC_PROFILE_CONTENT.fullName}`
-    : `Projetos de ${formatAreaLabel(activeArea)} — ${STATIC_PROFILE_CONTENT.fullName}`;
+const canonicalUrl = buildCanonicalUrl(siteConfig.publicSiteUrl, '/projetos');
+const pageTitle = `Projetos — ${STATIC_PROFILE_CONTENT.fullName}`;
 ---
 
 <PublicLayout
@@ -33,7 +24,7 @@ const pageTitle =
   <section class="tech-hero-surface py-12 sm:py-16">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <header class="max-w-3xl">
-        <p class="font-mono text-xs font-medium text-fg-muted">
+        <p class="font-mono text-xs font-medium text-fg-muted" data-catalog-count>
           Catálogo completo · {totalPublished} {totalPublished === 1 ? 'estudo de caso' : 'estudos de caso'}
         </p>
         <h1 class="mt-2 text-3xl font-bold leading-[1.18] tracking-[-0.025em] text-fg sm:text-4xl">
@@ -45,29 +36,31 @@ const pageTitle =
       </header>
 
       <div class="mt-8">
-        <AreaFilter activeArea={activeArea} />
+        <AreaFilter activeArea="all" />
       </div>
 
       {projects.length > 0 ? (
-        <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, index) => (
-            <ProjectCard
-              project={project}
+        <>
+          <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" data-projects-grid>
+            {projects.map((project, index) => (
+              <ProjectCard
+                project={project}
+                headingLevel="h2"
+                prioritizeCover={index === 0}
+              />
+            ))}
+          </div>
+
+          <div class="mt-8" data-filter-empty hidden>
+            <EmptyState
               headingLevel="h2"
-              prioritizeCover={index === 0}
+              title="Nenhum projeto publicado nesta área"
+              description="Ainda não há estudos de caso publicados para esta frente específica. Volte para visualizar todas as áreas."
+              actionLabel="Ver todas as áreas"
+              actionHref={withBase('/projetos')}
             />
-          ))}
-        </div>
-      ) : activeArea !== 'all' && totalPublished > 0 ? (
-        <div class="mt-8">
-          <EmptyState
-            headingLevel="h2"
-            title={`Nenhum projeto publicado em ${formatAreaLabel(activeArea)}`}
-            description="Ainda não há estudos de caso publicados para esta área específica. Volte para visualizar todas as frentes."
-            actionLabel="Ver todas as áreas"
-            actionHref="/projetos"
-          />
-        </div>
+          </div>
+        </>
       ) : (
         <div class="mt-8">
           <EmptyState
@@ -75,10 +68,104 @@ const pageTitle =
             title="Nenhum projeto publicado ainda"
             description="Os estudos de caso deste portfólio serão publicados em breve. Enquanto isso, fique à vontade para entrar em contato."
             actionLabel="Entrar em contato"
-            actionHref="/#contato"
+            actionHref={withBase('/#contato')}
           />
         </div>
       )}
     </div>
   </section>
 </PublicLayout>
+
+<script>
+  const ALLOWED_AREAS = new Set(['all', 'fullstack', 'dados', 'rpa']);
+  const AREA_LABELS: Record<string, string> = {
+    all: 'Catálogo completo',
+    fullstack: 'Full-Stack',
+    dados: 'Ciência de Dados',
+    rpa: 'RPA',
+  };
+
+  const ACTIVE_CLASSES = ['border-accent', 'bg-accent', 'text-on-accent', 'hover:bg-accent-hover'];
+  const INACTIVE_CLASSES = [
+    'border-border',
+    'bg-surface-subtle',
+    'text-fg-secondary',
+    'hover:border-border-strong',
+    'hover:text-fg',
+  ];
+
+  const filterLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-area-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+  const grid = document.querySelector<HTMLElement>('[data-projects-grid]');
+  const emptyState = document.querySelector<HTMLElement>('[data-filter-empty]');
+  const countEl = document.querySelector<HTMLElement>('[data-catalog-count]');
+
+  function normalizeArea(raw: string | null): string {
+    const clean = (raw ?? '').trim().toLowerCase();
+    return ALLOWED_AREAS.has(clean) ? clean : 'all';
+  }
+
+  function applyFilter(area: string, syncHistory: boolean): void {
+    let visibleCount = 0;
+
+    for (const card of cards) {
+      const cardAreas = (card.dataset.projectAreas ?? '').split(',').filter(Boolean);
+      const matches = area === 'all' || cardAreas.includes(area);
+      card.hidden = !matches;
+      if (matches) {
+        visibleCount += 1;
+      }
+    }
+
+    if (grid) {
+      grid.hidden = visibleCount === 0;
+    }
+    if (emptyState) {
+      emptyState.hidden = visibleCount > 0;
+    }
+    if (countEl) {
+      const label = AREA_LABELS[area] ?? 'Catálogo completo';
+      const suffix = visibleCount === 1 ? 'estudo de caso' : 'estudos de caso';
+      countEl.textContent = `${label} · ${visibleCount} ${suffix}`;
+    }
+
+    for (const link of filterLinks) {
+      const isCurrent = link.dataset.areaFilter === area;
+      if (isCurrent) {
+        link.setAttribute('aria-current', 'page');
+        link.classList.remove(...INACTIVE_CLASSES);
+        link.classList.add(...ACTIVE_CLASSES);
+      } else {
+        link.removeAttribute('aria-current');
+        link.classList.remove(...ACTIVE_CLASSES);
+        link.classList.add(...INACTIVE_CLASSES);
+      }
+    }
+
+    if (syncHistory) {
+      const nextUrl = new URL(window.location.href);
+      if (area === 'all') {
+        nextUrl.searchParams.delete('area');
+      } else {
+        nextUrl.searchParams.set('area', area);
+      }
+      window.history.replaceState(null, '', nextUrl.toString());
+    }
+  }
+
+  if (filterLinks.length > 0 && cards.length > 0) {
+    const initialArea = normalizeArea(new URLSearchParams(window.location.search).get('area'));
+    applyFilter(initialArea, false);
+
+    for (const link of filterLinks) {
+      link.addEventListener('click', (event: MouseEvent) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        event.preventDefault();
+        const selectedArea = normalizeArea(link.dataset.areaFilter ?? 'all');
+        applyFilter(selectedArea, true);
+      });
+    }
+  }
+</script>

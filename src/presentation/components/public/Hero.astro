@@ -3,6 +3,7 @@ import type { StaticProfileContent } from '@/domain/content/profileContent';
 import type { CvRecord } from '@/domain/cv/cvTypes';
 import Icon from '@/presentation/components/shared/Icon.astro';
 import { formatFileSize } from '@/presentation/http/publicFormatters';
+import { withBase } from '@/presentation/http/urlHelper';
 
 interface Props {
   profile: StaticProfileContent;
@@ -26,7 +27,7 @@ const { profile, cv } = Astro.props;
       </p>
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <a
-          href="/projetos"
+          href={withBase('/projetos')}
           class="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover"
         >
           <span>Ver projetos</span>
@@ -40,7 +41,8 @@ const { profile, cv } = Astro.props;
         </a>
         {cv !== null && (
           <a
-            href="/cv"
+            href={cv.url}
+            download={cv.fileName}
             class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
           >
             <Icon name="download" size={16} />

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <rect width="1280" height="720" fill="#09090B"/>
+  <defs>
+    <pattern id="grid-ds" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#27272A" stroke-opacity="0.45" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow-ds" cx="72%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid-ds)"/>
+  <rect width="1280" height="720" fill="url(#glow-ds)"/>
+  <rect x="112" y="108" width="1056" height="504" rx="16" fill="#111113" stroke="#27272A" stroke-width="2"/>
+  <text x="164" y="176" fill="#60A5FA" font-family="monospace" font-size="16" font-weight="700">CIÊNCIA DE DADOS · PIPELINE ANALÍTICO</text>
+  <text x="164" y="220" fill="#F4F4F5" font-family="sans-serif" font-size="32" font-weight="700">Previsão de Demanda &amp; Detecção de Anomalias</text>
+  <line x1="164" y1="256" x2="1116" y2="256" stroke="#27272A" stroke-width="1.5"/>
+  <rect x="164" y="294" width="600" height="264" rx="10" fill="#09090B" stroke="#27272A" stroke-width="1.5"/>
+  <path d="M 204 498 L 280 462 L 356 476 L 432 414 L 508 426 L 584 362 L 660 374 L 724 334" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="584" cy="362" r="7" fill="#2563EB" stroke="#93C5FD" stroke-width="3"/>
+  <circle cx="724" cy="334" r="7" fill="#2563EB" stroke="#93C5FD" stroke-width="3"/>
+  <text x="204" y="534" fill="#A1A1AA" font-family="monospace" font-size="14">Série temporal validada · Backtesting rolling-window</text>
+  <rect x="796" y="294" width="320" height="122" rx="10" fill="#18181B" stroke="#27272A" stroke-width="1.5"/>
+  <text x="824" y="336" fill="#A1A1AA" font-family="monospace" font-size="14">ERRO MÉDIO (MAPE)</text>
+  <text x="824" y="388" fill="#60A5FA" font-family="monospace" font-size="40" font-weight="700">6,4%</text>
+  <rect x="796" y="436" width="320" height="122" rx="10" fill="#18181B" stroke="#27272A" stroke-width="1.5"/>
+  <text x="824" y="478" fill="#A1A1AA" font-family="monospace" font-size="14">STACK PRINCIPAL</text>
+  <text x="824" y="524" fill="#F4F4F5" font-family="monospace" font-size="20" font-weight="600">Python · Polars · SQL</text>
+</svg>

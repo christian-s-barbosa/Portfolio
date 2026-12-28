@@ -66,9 +66,6 @@ export function buildRobotsTxt(publicSiteUrl: string): string {
   return [
     'User-agent: *',
     'Allow: /',
-    'Disallow: /admin',
-    'Disallow: /admin/',
-    'Disallow: /api/',
     `Sitemap: ${base}/sitemap.xml`,
     '',
   ].join('\n');

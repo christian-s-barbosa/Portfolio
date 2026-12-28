@@ -8,11 +8,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build:astro": "astro build",
-    "build:server": "esbuild src/server/server.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/server/server.mjs --packages=external --external:./entry.mjs",
-    "build:csp": "tsx scripts/generate-csp-hashes.ts",
-    "build": "npm run build:astro && npm run build:server && npm run build:csp",
-    "start": "node dist/server/server.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
     "typecheck": "astro check && tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

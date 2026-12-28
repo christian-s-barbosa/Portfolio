@@ -2,6 +2,7 @@
 import type { ProjectSummary } from '@/domain/project/projectTypes';
 import Icon from '@/presentation/components/shared/Icon.astro';
 import { formatAreaLabel } from '@/presentation/http/publicFormatters';
+import { withBase } from '@/presentation/http/urlHelper';
 
 interface Props {
   project: ProjectSummary;
@@ -10,11 +11,15 @@ interface Props {
 }
 
 const { project, headingLevel = 'h3', prioritizeCover = false } = Astro.props;
-const projectUrl = `/projetos/${encodeURIComponent(project.slug)}`;
+const projectUrl = withBase(`/projetos/${encodeURIComponent(project.slug)}`);
 const visibleTags = project.tags.slice(0, 5);
 ---
 
-<article class="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-150 hover:border-border-strong">
+<article
+  data-project-card
+  data-project-areas={project.areas.join(',')}
+  class="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-150 hover:border-border-strong"
+>
   <a href={projectUrl} class="block overflow-hidden border-b border-border bg-surface-subtle">
     {project.coverImage !== undefined ? (
       <img

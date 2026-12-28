@@ -1,5 +1,6 @@
 ---
 import type { ProjectAreaFilter } from '@/domain/project/projectSchemas';
+import { withBase } from '@/presentation/http/urlHelper';
 
 interface Props {
   activeArea: ProjectAreaFilter;
@@ -7,20 +8,25 @@ interface Props {
 
 const { activeArea } = Astro.props;
 
-const FILTER_OPTIONS: readonly { readonly value: ProjectAreaFilter; readonly label: string; readonly href: string }[] = [
-  { value: 'all', label: 'Todas', href: '/projetos' },
-  { value: 'fullstack', label: 'Full-Stack', href: '/projetos?area=fullstack' },
-  { value: 'dados', label: 'Ciência de Dados', href: '/projetos?area=dados' },
-  { value: 'rpa', label: 'RPA', href: '/projetos?area=rpa' },
+const FILTER_OPTIONS: readonly {
+  readonly value: ProjectAreaFilter;
+  readonly label: string;
+  readonly href: string;
+}[] = [
+  { value: 'all', label: 'Todas', href: withBase('/projetos') },
+  { value: 'fullstack', label: 'Full-Stack', href: withBase('/projetos?area=fullstack') },
+  { value: 'dados', label: 'Ciência de Dados', href: withBase('/projetos?area=dados') },
+  { value: 'rpa', label: 'RPA', href: withBase('/projetos?area=rpa') },
 ];
 ---
 
-<nav aria-label="Filtrar projetos por área" class="flex flex-wrap items-center gap-2">
+<nav aria-label="Filtrar projetos por área" class="flex flex-wrap items-center gap-2" data-area-filter-nav>
   {FILTER_OPTIONS.map((option) => {
     const isActive = option.value === activeArea;
     return (
       <a
         href={option.href}
+        data-area-filter={option.value}
         aria-current={isActive ? 'page' : undefined}
         class:list={[
           'inline-flex min-h-11 items-center rounded-md border px-4 py-2 text-sm font-medium transition-colors duration-150',

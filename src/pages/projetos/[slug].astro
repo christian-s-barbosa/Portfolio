@@ -1,92 +1,80 @@
 ---
 import { STATIC_PROFILE_CONTENT } from '@/domain/content/profileContent';
-import { isAppError } from '@/domain/errors/appError';
 import type { Project, RenderedCaseStudyHtml } from '@/domain/project/projectTypes';
 import { buildBreadcrumbJsonLd, buildCreativeWorkJsonLd } from '@/domain/seo/seoTypes';
 import { getContainer } from '@/infrastructure/container';
 import CaseStudyView from '@/presentation/components/public/CaseStudyView.astro';
-import EmptyState from '@/presentation/components/public/EmptyState.astro';
-import { PUBLIC_SSR_CACHE_CONTROL } from '@/presentation/http/cacheHeaders';
 import { buildCanonicalUrl } from '@/presentation/http/publicFormatters';
+import { resolveAbsoluteAssetUrl } from '@/presentation/http/urlHelper';
 import PublicLayout from '@/presentation/layouts/PublicLayout.astro';
 
-const { env, useCases } = getContainer();
-const slug = Astro.params.slug ?? '';
+export async function getStaticPaths() {
+  const { useCases } = getContainer();
+  const { projects } = await useCases.listPublishedProjects.execute({});
 
-let project: Project | null = null;
-let renderedHtml: RenderedCaseStudyHtml | null = null;
+  const resolved = await Promise.all(
+    projects.map(async (summary) => {
+      const detail = await useCases.getPublishedProjectBySlug.execute({ slug: summary.slug });
+      return {
+        params: { slug: detail.project.slug },
+        props: {
+          project: detail.project,
+          renderedHtml: detail.renderedHtml,
+        },
+      };
+    }),
+  );
 
-try {
-  const result = await useCases.getPublishedProjectBySlug.execute({ slug });
-  project = result.project;
-  renderedHtml = result.renderedHtml;
-  Astro.response.headers.set('Cache-Control', PUBLIC_SSR_CACHE_CONTROL);
-} catch (error: unknown) {
-  if (isAppError(error) && error.code === 'NOT_FOUND') {
-    Astro.response.status = 404;
-  } else {
-    throw error;
-  }
+  return resolved;
 }
 
-const isNotFound = project === null || renderedHtml === null;
-const canonicalUrl =
-  project !== null
-    ? buildCanonicalUrl(env.PUBLIC_SITE_URL, `/projetos/${encodeURIComponent(project.slug)}`)
+interface Props {
+  project: Project;
+  renderedHtml: RenderedCaseStudyHtml;
+}
+
+const { project, renderedHtml } = Astro.props;
+const { siteConfig } = getContainer();
+
+const canonicalUrl = buildCanonicalUrl(
+  siteConfig.publicSiteUrl,
+  `/projetos/${encodeURIComponent(project.slug)}`,
+);
+
+const absoluteOgImageUrl =
+  project.coverImage !== undefined
+    ? resolveAbsoluteAssetUrl(siteConfig.siteOrigin, project.coverImage.url)
     : undefined;
 
-const jsonLd =
-  project !== null
-    ? [
-        buildCreativeWorkJsonLd(env.PUBLIC_SITE_URL, project),
-        buildBreadcrumbJsonLd(env.PUBLIC_SITE_URL, [
-          { name: 'Início', path: '/' },
-          { name: 'Projetos', path: '/projetos' },
-          { name: project.title, path: `/projetos/${encodeURIComponent(project.slug)}` },
-        ]),
-      ]
-    : [];
+const projectForJsonLd: Project =
+  project.coverImage !== undefined && absoluteOgImageUrl !== undefined
+    ? {
+        ...project,
+        coverImage: {
+          ...project.coverImage,
+          url: absoluteOgImageUrl,
+        },
+      }
+    : project;
+
+const jsonLd = [
+  buildCreativeWorkJsonLd(siteConfig.publicSiteUrl, projectForJsonLd),
+  buildBreadcrumbJsonLd(siteConfig.publicSiteUrl, [
+    { name: 'Início', path: '/' },
+    { name: 'Projetos', path: '/projetos' },
+    { name: project.title, path: `/projetos/${encodeURIComponent(project.slug)}` },
+  ]),
+];
 ---
 
 <PublicLayout
-  title={
-    project !== null
-      ? `${project.title} — ${STATIC_PROFILE_CONTENT.fullName}`
-      : `Projeto não encontrado — ${STATIC_PROFILE_CONTENT.fullName}`
-  }
-  description={
-    project !== null
-      ? project.summary
-      : 'O estudo de caso solicitado não foi encontrado ou não está mais disponível.'
-  }
-  {...(canonicalUrl !== undefined ? { canonicalUrl } : {})}
-  {...(project?.coverImage !== undefined ? { ogImageUrl: project.coverImage.url } : {})}
-  ogType={project !== null ? 'article' : 'website'}
-  noindex={isNotFound}
+  title={`${project.title} — ${STATIC_PROFILE_CONTENT.fullName}`}
+  description={project.summary}
+  canonicalUrl={canonicalUrl}
+  {...(absoluteOgImageUrl !== undefined ? { ogImageUrl: absoluteOgImageUrl } : {})}
+  ogType="article"
   jsonLd={jsonLd}
   headerVariant="case-study"
 >
-  {project !== null && renderedHtml !== null ? (
-    <CaseStudyView project={project} renderedHtml={renderedHtml} />
-  ) : (
-    <section class="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-      <p class="font-mono text-xs font-medium text-fg-muted">Erro 404</p>
-      <h1 class="mt-2 text-3xl font-bold tracking-[-0.025em] text-fg">
-        Projeto não encontrado
-      </h1>
-      <p class="mt-3 text-base text-fg-secondary">
-        O endereço informado não corresponde a nenhum estudo de caso publicado.
-      </p>
-      <div class="mt-8">
-        <EmptyState
-          headingLevel="h2"
-          icon="warning-circle"
-          title="Volte ao catálogo de projetos"
-          description="Você pode explorar todos os estudos de caso publicados ou retornar à página inicial."
-          actionLabel="Ver catálogo de projetos"
-          actionHref="/projetos"
-        />
-      </div>
-    </section>
-  )}
+  <CaseStudyView project={project} renderedHtml={renderedHtml} />
 </PublicLayout>

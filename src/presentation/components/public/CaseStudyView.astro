@@ -3,6 +3,7 @@ import type { Project, RenderedCaseStudyHtml } from '@/domain/project/projectTyp
 import GalleryLightbox from '@/presentation/components/public/GalleryLightbox.astro';
 import Icon from '@/presentation/components/shared/Icon.astro';
 import { formatAreaLabel } from '@/presentation/http/publicFormatters';
+import { withBase } from '@/presentation/http/urlHelper';
 
 interface Props {
   project: Project;
@@ -39,9 +40,9 @@ const hasExternalLinks = project.demoUrl !== undefined || project.repoUrl !== un
 
     <div class="mx-auto max-w-3xl">
       <nav aria-label="Trilha de navegação" class="mb-4 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-        <a href="/" class="transition-colors duration-150 hover:text-accent-text">Início</a>
+        <a href={withBase('/')} class="transition-colors duration-150 hover:text-accent-text">Início</a>
         <span aria-hidden="true">/</span>
-        <a href="/projetos" class="transition-colors duration-150 hover:text-accent-text">Projetos</a>
+        <a href={withBase('/projetos')} class="transition-colors duration-150 hover:text-accent-text">Projetos</a>
         <span aria-hidden="true">/</span>
         <span class="text-fg-secondary" aria-current="page">{project.title}</span>
       </nav>
@@ -177,14 +178,14 @@ const hasExternalLinks = project.demoUrl !== undefined || project.repoUrl !== un
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <a
-              href="/projetos"
+              href={withBase('/projetos')}
               class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-subtle"
             >
               <Icon name="arrow-left" size={15} />
               <span>Todos os projetos</span>
             </a>
             <a
-              href="/#contato"
+              href={withBase('/#contato')}
               class="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover"
             >
               <span>Entrar em contato</span>

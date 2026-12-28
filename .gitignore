@@ -35,6 +35,10 @@ venv/
 # Obsidian: estado de UI da máquina (não versionar)
 **/.obsidian/workspace.json
 
+# EngStudio: estado temporário local de CLI
+doc/eng-studio/data/.cli-state.json
+doc/eng-studio/data/.inbox-signal.json
+
 # OS / Editor
 .DS_Store
 Thumbs.db

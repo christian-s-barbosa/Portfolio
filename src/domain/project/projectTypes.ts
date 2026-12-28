@@ -16,11 +16,13 @@ export const MAX_PROJECT_GALLERY_ITEMS = 5;
 export const MAX_PROJECT_TAGS = 15;
 export const MAX_IMAGE_BYTES = 2_097_152; // 2 MB
 
+export type StaticImageMime = AllowedImageMime | 'image/svg+xml';
+
 export interface ImageAsset {
   readonly key: string;
   readonly url: string;
   readonly alt: string;
-  readonly mimeType: AllowedImageMime;
+  readonly mimeType: StaticImageMime;
   readonly sizeBytes: number;
 }
 
